@@ -1,4 +1,6 @@
 package forms;
+import rules.*;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.Graphics;
@@ -12,6 +14,8 @@ public class MainForm extends JFrame {
     private JList list1;
     private JPanel drawingPanel;
     private JButton simStepButton;
+    private JTextField minNeighbourField;
+    private JTextField maxNeighbourField;
 
     public MainForm() {
         setTitle("Main Form");
@@ -22,7 +26,17 @@ public class MainForm extends JFrame {
         setSize(2000, 2000);
         simStepButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                ((DrawingPanel) drawingPanel).immediateNeighbours();
+                //((DrawingPanel) drawingPanel).immediateNeighbours();
+                int minNeighbours = Integer.parseInt(minNeighbourField.getText());
+                ImmediateNeighbours rule;
+                if (maxNeighbourField.getText().isEmpty()) {
+                    rule = new ImmediateNeighbours(((DrawingPanel) drawingPanel).getCanvas(), minNeighbours);
+                }
+                else {
+                    int maxNeighbours = Integer.parseInt(maxNeighbourField.getText());
+                    rule = new ImmediateNeighbours(((DrawingPanel) drawingPanel).getCanvas(), minNeighbours, maxNeighbours);
+                }
+                ((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
             }
         });
         pack();
@@ -90,7 +104,7 @@ public class MainForm extends JFrame {
                         }
                     }
 
-                    if (counter >= 1) {
+                    if (counter >= 5) {
                         result.setRGB(x, y, Color.BLACK.getRGB());
                     }
                     else{
@@ -103,8 +117,24 @@ public class MainForm extends JFrame {
             canvasGraphics = canvas.createGraphics();
             canvasGraphics.setColor(Color.BLACK);
             repaint();
+
+
         }
 
+        public BufferedImage getCanvas() {
+            return canvas;
+        }
+
+        public void setCanvas(BufferedImage canvas) {
+            this.canvas = canvas;
+            canvasGraphics = canvas.createGraphics();
+            canvasGraphics.setColor(Color.BLACK);
+            repaint();
+        }
+
+        public Graphics2D getCanvasGraphics() {
+            return canvasGraphics;
+        }
         public void mousePressed(MouseEvent e) {}
         public void mouseReleased(MouseEvent e) {}
         public void mouseEntered(MouseEvent e) {}
