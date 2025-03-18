@@ -6,6 +6,7 @@ import java.awt.*;
 import java.awt.Graphics;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
+import java.util.Random;
 
 public class MainForm extends JFrame {
     private JPanel contentPane;
@@ -16,6 +17,10 @@ public class MainForm extends JFrame {
     private JButton simStepButton;
     private JTextField minNeighbourField;
     private JTextField maxNeighbourField;
+    private JTextField probabilityField;
+    private JButton cellDivButton;
+    private JTextField setupProbabilityField;
+    private JButton randomiseButton;
 
     public MainForm() {
         setTitle("Main Form");
@@ -24,9 +29,9 @@ public class MainForm extends JFrame {
         setLocationRelativeTo(null);
         setBounds(0, 0, 200, 200);
         setSize(2000, 2000);
+
         simStepButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                //((DrawingPanel) drawingPanel).immediateNeighbours();
                 int minNeighbours = Integer.parseInt(minNeighbourField.getText());
                 ImmediateNeighbours rule;
                 if (maxNeighbourField.getText().isEmpty()) {
@@ -39,12 +44,57 @@ public class MainForm extends JFrame {
                 ((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
             }
         });
+
+        cellDivButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                double divisionProbability = Double.parseDouble(probabilityField.getText());
+                CellDivision rule;
+                if (0 <= divisionProbability && divisionProbability <= 1) {
+                    rule = new CellDivision(((DrawingPanel) drawingPanel).getCanvas(), divisionProbability);
+                }
+                else {
+                    rule = new CellDivision(((DrawingPanel) drawingPanel).getCanvas(), 1);
+                }
+                ((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
+            }
+        });
+
+        randomiseButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                double probability = Double.parseDouble(setupProbabilityField.getText());
+                ((DrawingPanel) drawingPanel).setCanvas(randomiseSetup(probability));
+            }
+        });
         pack();
     }
 
     private void createUIComponents() {
         drawingPanel = new DrawingPanel();
     }
+
+    private BufferedImage randomiseSetup(double probability) {
+        Random rand = new Random();
+        BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
+        for (int x = 0; x < result.getWidth(); x++) {
+            for (int y = 0; y < result.getHeight(); y++) {
+                if (rand.nextDouble() < probability) {
+                    result.setRGB(x, y, Color.BLACK.getRGB());
+                }
+                else {
+                    result.setRGB(x, y, Color.WHITE.getRGB());
+                }
+            }
+        }
+        return result;
+    }
+
+    /*private BufferedImage checkTimeout(BufferedImage canvas) {
+        for (int x=0; x<canvas.getWidth(); x++) {
+            for (int y=0; y<canvas.getHeight(); y++) {
+                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {}
+            }
+        }
+    }*/
 
     public static class DrawingPanel extends JPanel implements MouseMotionListener, MouseListener {
 

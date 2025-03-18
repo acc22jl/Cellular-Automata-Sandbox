@@ -8,13 +8,15 @@ public class CellDivision {
 
     BufferedImage canvas;
     double divisionProbability;
+    Random rand = new Random();
+
 
     public CellDivision(BufferedImage canvas, double divisionProbability) {
         this.canvas = canvas;
         this.divisionProbability = divisionProbability;
     }
 
-    private Boolean hasEmptySpace(int x, int y) {
+    private boolean hasEmptySpace(int x, int y) {
         for (int xoffset = -1; xoffset <= 1; xoffset+=2) {
             int xcheck = x + xoffset;
             if (xcheck < 0 || xcheck >= canvas.getWidth()) {
@@ -37,8 +39,6 @@ public class CellDivision {
     }
 
     private void setChildCell(int x, int y, BufferedImage result) {
-        Random rand = new Random();
-
         while (true) {
 
             int cell = rand.nextInt(4);
@@ -59,9 +59,11 @@ public class CellDivision {
                     ycheck += 1;
                     break;
             }
-            if (canvas.getRGB(xcheck, ycheck) == Color.WHITE.getRGB()) {
-                result.setRGB(xcheck, ycheck, Color.BLACK.getRGB());
-                break;
+            if (!(xcheck < 0 || xcheck >= canvas.getWidth() || ycheck < 0 || ycheck >= canvas.getHeight())) {
+                if (canvas.getRGB(xcheck, ycheck) == Color.WHITE.getRGB()) {
+                    result.setRGB(xcheck, ycheck, Color.BLACK.getRGB());
+                    break;
+                }
             }
         }
     }
@@ -76,7 +78,7 @@ public class CellDivision {
         for (int x = 0; x < canvas.getWidth(); x++) {
             for (int y = 0; y < canvas.getHeight(); y++) {
 
-                if (canvas.getRGB(x, y) == Color.BLACK.getRGB() && hasEmptySpace(x, y)) {
+                if (canvas.getRGB(x, y) == Color.BLACK.getRGB() && hasEmptySpace(x, y) && rand.nextDouble() < divisionProbability) {
                     setChildCell(x, y, result);
                 }
 
