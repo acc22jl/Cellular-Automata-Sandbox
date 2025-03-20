@@ -21,6 +21,10 @@ public class MainForm extends JFrame {
     private JButton cellDivButton;
     private JTextField setupProbabilityField;
     private JButton randomiseButton;
+    private JTextField timeLimitField;
+    private int[][] timeLeft;
+    private int[][] fuel;
+
 
     public MainForm() {
         setTitle("Main Form");
@@ -29,6 +33,8 @@ public class MainForm extends JFrame {
         setLocationRelativeTo(null);
         setBounds(0, 0, 200, 200);
         setSize(2000, 2000);
+
+        createTimesArray();
 
         simStepButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -41,7 +47,7 @@ public class MainForm extends JFrame {
                     int maxNeighbours = Integer.parseInt(maxNeighbourField.getText());
                     rule = new ImmediateNeighbours(((DrawingPanel) drawingPanel).getCanvas(), minNeighbours, maxNeighbours);
                 }
-                ((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
+                ((DrawingPanel) drawingPanel).setCanvas(checkTimeout(rule.applyRule()));
             }
         });
 
@@ -68,6 +74,23 @@ public class MainForm extends JFrame {
         pack();
     }
 
+    private void createTimesArray() {
+        int height = ((DrawingPanel) drawingPanel).getCanvas().getHeight();
+        int width = ((DrawingPanel) drawingPanel).getCanvas().getWidth();
+        timeLeft = new int[height][width];
+    }
+
+    private void createFuelArray() {
+        int height = ((DrawingPanel) drawingPanel).getCanvas().getHeight();
+        int width = ((DrawingPanel) drawingPanel).getCanvas().getWidth();
+        fuel = new int[height][width];
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                fuel[i][j] = 100;
+            }
+        }
+    }
+
     private void createUIComponents() {
         drawingPanel = new DrawingPanel();
     }
@@ -88,13 +111,32 @@ public class MainForm extends JFrame {
         return result;
     }
 
-    /*private BufferedImage checkTimeout(BufferedImage canvas) {
+    //TODO incorporate timeout into other rules
+
+    //FIXME fix the code so timeoutArray is updated
+    // from drawing on the canvas rather than just when rules
+    // are processed, currently initial drawings take 4 cycles
+    // to die rather than 3 (arbitrary values)
+
+    private BufferedImage checkTimeout(BufferedImage canvas) {
         for (int x=0; x<canvas.getWidth(); x++) {
             for (int y=0; y<canvas.getHeight(); y++) {
-                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {}
+                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {
+                    if (timeLeft[y][x] == 0) {
+                        timeLeft[y][x] = Integer.parseInt(timeLimitField.getText());
+                    }
+                    else if (timeLeft[y][x] == 1) {
+                        timeLeft[y][x]--;
+                        canvas.setRGB(x, y, Color.WHITE.getRGB());
+                    }
+                    else {
+                        timeLeft[y][x]--;
+                    }
+                }
             }
         }
-    }*/
+        return canvas;
+    }
 
     public static class DrawingPanel extends JPanel implements MouseMotionListener, MouseListener {
 
@@ -128,47 +170,6 @@ public class MainForm extends JFrame {
         public void mouseClicked(MouseEvent e) {
             canvasGraphics.fillOval(e.getX(), e.getY(), 4, 4);
             repaint();
-        }
-
-        public void immediateNeighbours() {
-            BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
-            for (int x = 0; x < canvas.getWidth(); x++) {
-                for (int y= 0; y < canvas.getHeight(); y++) {
-
-                    int counter = 0;
-
-                    for (int xoffset = -1; xoffset <= 1; xoffset++) {
-                        for (int yoffset = -1; yoffset <= 1; yoffset++) {
-                            if (xoffset == 0 && yoffset == 0) {
-                                continue;
-                            }
-
-                            int xcheck = x + xoffset;
-                            int ycheck = y + yoffset;
-
-                            if (xcheck >= 0 && xcheck < canvas.getWidth() && ycheck >= 0 && ycheck < canvas.getHeight()) {
-                                if (canvas.getRGB(xcheck, ycheck) == Color.BLACK.getRGB()) {
-                                    counter++;
-                                }
-                            }
-                        }
-                    }
-
-                    if (counter >= 5) {
-                        result.setRGB(x, y, Color.BLACK.getRGB());
-                    }
-                    else{
-                        result.setRGB(x, y, Color.WHITE.getRGB());
-                    }
-                }
-            }
-
-            canvas = result;
-            canvasGraphics = canvas.createGraphics();
-            canvasGraphics.setColor(Color.BLACK);
-            repaint();
-
-
         }
 
         public BufferedImage getCanvas() {

@@ -21,6 +21,10 @@ public class ImmediateNeighbours {
         this.maxNeighbours = maxNeighbours;
     }
 
+    public BufferedImage getCanvas() {
+        return canvas;
+    }
+
     public BufferedImage applyRule() {
         BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
         for (int x = 0; x < canvas.getWidth(); x++) {

@@ -16,6 +16,10 @@ public class CellDivision {
         this.divisionProbability = divisionProbability;
     }
 
+    public BufferedImage getCanvas() {
+        return canvas;
+    }
+
     private boolean hasEmptySpace(int x, int y) {
         for (int xoffset = -1; xoffset <= 1; xoffset+=2) {
             int xcheck = x + xoffset;
