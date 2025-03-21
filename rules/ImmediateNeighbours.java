@@ -26,7 +26,7 @@ public class ImmediateNeighbours {
     }
 
     public BufferedImage applyRule() {
-        BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
+        BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
         for (int x = 0; x < canvas.getWidth(); x++) {
             for (int y= 0; y < canvas.getHeight(); y++) {
 

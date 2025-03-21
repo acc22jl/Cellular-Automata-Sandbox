@@ -22,6 +22,8 @@ public class MainForm extends JFrame {
     private JTextField setupProbabilityField;
     private JButton randomiseButton;
     private JTextField timeLimitField;
+    private JTextField fuelCostField;
+    private JTextField fuelReplenishField;
     private int[][] timeLeft;
     private int[][] fuel;
 
@@ -35,6 +37,7 @@ public class MainForm extends JFrame {
         setSize(2000, 2000);
 
         createTimesArray();
+        createFuelArray();
 
         simStepButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -47,7 +50,8 @@ public class MainForm extends JFrame {
                     int maxNeighbours = Integer.parseInt(maxNeighbourField.getText());
                     rule = new ImmediateNeighbours(((DrawingPanel) drawingPanel).getCanvas(), minNeighbours, maxNeighbours);
                 }
-                ((DrawingPanel) drawingPanel).setCanvas(checkTimeout(rule.applyRule()));
+                ((DrawingPanel) drawingPanel).setCanvas(checkFuel(checkTimeout(rule.applyRule())));
+                //((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
             }
         });
 
@@ -61,7 +65,7 @@ public class MainForm extends JFrame {
                 else {
                     rule = new CellDivision(((DrawingPanel) drawingPanel).getCanvas(), 1);
                 }
-                ((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
+                ((DrawingPanel) drawingPanel).setCanvas(checkFuel(checkTimeout(rule.applyRule())));
             }
         });
 
@@ -137,6 +141,34 @@ public class MainForm extends JFrame {
         }
         return canvas;
     }
+
+    //TODO add regrow fuel option
+
+    //Function should only be applied after checkTime has been applied
+    private BufferedImage checkFuel(BufferedImage canvas) {
+        for (int x=0; x<canvas.getWidth(); x++) {
+            for (int y=0; y<canvas.getHeight(); y++) {
+                if (canvas.getRGB(x, y) == Color.WHITE.getRGB()) {
+                    fuel[y][x] += Integer.parseInt(fuelReplenishField.getText());
+                    if (fuel[y][x] > 100) {
+                        fuel[y][x] = 100;
+                    }
+                }
+                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {
+                    if (timeLeft[y][x] == Integer.parseInt(timeLimitField.getText()) && fuel[y][x] < Integer.parseInt(fuelCostField.getText())) {
+                        canvas.setRGB(x, y, Color.WHITE.getRGB());
+                        timeLeft[y][x] = 0;
+                    }
+                    else if (timeLeft[y][x] == Integer.parseInt(timeLimitField.getText())) {
+                        fuel[y][x] -= Integer.parseInt(fuelCostField.getText());
+                    }
+                }
+            }
+        }
+        return canvas;
+    }
+
+    //TODO adapt drawing tools to account for rules mid way through simulations
 
     public static class DrawingPanel extends JPanel implements MouseMotionListener, MouseListener {
 
