@@ -117,11 +117,6 @@ public class MainForm extends JFrame {
 
     //TODO incorporate timeout into other rules
 
-    //FIXME fix the code so timeoutArray is updated
-    // from drawing on the canvas rather than just when rules
-    // are processed, currently initial drawings take 4 cycles
-    // to die rather than 3 (arbitrary values)
-
     private BufferedImage checkTimeout(BufferedImage canvas) {
         for (int x=0; x<canvas.getWidth(); x++) {
             for (int y=0; y<canvas.getHeight(); y++) {
@@ -142,7 +137,17 @@ public class MainForm extends JFrame {
         return canvas;
     }
 
-    //TODO add regrow fuel option
+    private void drawTimings(BufferedImage canvas) {
+        for (int x=0; x<canvas.getWidth(); x++) {
+            for (int y=0; y<canvas.getHeight(); y++) {
+                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {
+                    if (timeLeft[y][x] == 0) {
+                        timeLeft[y][x] = Integer.parseInt(timeLimitField.getText());
+                    }
+                }
+            }
+        }
+    }
 
     //Function should only be applied after checkTime has been applied
     private BufferedImage checkFuel(BufferedImage canvas) {
@@ -169,8 +174,9 @@ public class MainForm extends JFrame {
     }
 
     //TODO adapt drawing tools to account for rules mid way through simulations
+    // NOTHING CURRENTLY BUT ISSUES COULD ARISE SO COMMENT IS LEFT FOR THE SAKE OF FUTURE DEBUGGING
 
-    public static class DrawingPanel extends JPanel implements MouseMotionListener, MouseListener {
+    public class DrawingPanel extends JPanel implements MouseMotionListener, MouseListener {
 
         private BufferedImage canvas;
         private Graphics2D canvasGraphics;
@@ -194,13 +200,13 @@ public class MainForm extends JFrame {
 
         public void mouseDragged(MouseEvent e) {
             canvasGraphics.fillOval(e.getX(), e.getY(), 4, 4);
+            drawTimings(canvas);
             repaint();
         }
 
-        public void mouseMoved(MouseEvent e) {}
-
         public void mouseClicked(MouseEvent e) {
             canvasGraphics.fillOval(e.getX(), e.getY(), 4, 4);
+            drawTimings(canvas);
             repaint();
         }
 
@@ -218,6 +224,7 @@ public class MainForm extends JFrame {
         public Graphics2D getCanvasGraphics() {
             return canvasGraphics;
         }
+        public void mouseMoved(MouseEvent e) {}
         public void mousePressed(MouseEvent e) {}
         public void mouseReleased(MouseEvent e) {}
         public void mouseEntered(MouseEvent e) {}
