@@ -4,9 +4,8 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
-public class CellDivision {
+public class CellDivision extends Rule{
 
-    BufferedImage canvas;
     double divisionProbability;
     Random rand = new Random();
 
@@ -14,10 +13,7 @@ public class CellDivision {
     public CellDivision(BufferedImage canvas, double divisionProbability) {
         this.canvas = canvas;
         this.divisionProbability = divisionProbability;
-    }
-
-    public BufferedImage getCanvas() {
-        return canvas;
+        this.ruleType = "CellDivision";
     }
 
     private boolean hasEmptySpace(int x, int y) {
@@ -72,9 +68,10 @@ public class CellDivision {
         }
     }
 
-    public BufferedImage applyRule() {
+    @Override public BufferedImage applyRule() {
         BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
 
+        //Create a copy of the current canvas so new child cells don't create another child in the same iteration
         Graphics2D g = result.createGraphics();
         g.drawImage(canvas, 0, 0, null);
         g.dispose();

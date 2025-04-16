@@ -50,6 +50,7 @@ public class MainForm extends JFrame {
                     int maxNeighbours = Integer.parseInt(maxNeighbourField.getText());
                     rule = new ImmediateNeighbours(((DrawingPanel) drawingPanel).getCanvas(), minNeighbours, maxNeighbours);
                 }
+                //checkFuel(checkTimeout(rule.applyRule()));
                 ((DrawingPanel) drawingPanel).setCanvas(checkFuel(checkTimeout(rule.applyRule())));
                 //((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
             }
@@ -148,6 +149,9 @@ public class MainForm extends JFrame {
             }
         }
     }
+
+    //TODO Create an option for cells to give back to the fuel amount after death
+    // "returning nutrients" like system 
 
     //Function should only be applied after checkTime has been applied
     private BufferedImage checkFuel(BufferedImage canvas) {

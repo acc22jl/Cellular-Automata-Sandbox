@@ -3,29 +3,26 @@ package rules;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-public class ImmediateNeighbours {
+public class ImmediateNeighbours extends Rule {
 
-    BufferedImage canvas;
     int minNeighbours;
     int maxNeighbours;
 
     public ImmediateNeighbours(BufferedImage canvas, int minNeighbours) {
+        this.ruleType = "ImmediateNeighbours";
         this.canvas = canvas;
         this.minNeighbours = minNeighbours;
         maxNeighbours = 8;
     }
 
     public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours) {
+        this.ruleType = "ImmediateNeighbours";
         this.canvas = canvas;
         this.minNeighbours = minNeighbours;
         this.maxNeighbours = maxNeighbours;
     }
 
-    public BufferedImage getCanvas() {
-        return canvas;
-    }
-
-    public BufferedImage applyRule() {
+    @Override public BufferedImage applyRule() {
         BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
         for (int x = 0; x < canvas.getWidth(); x++) {
             for (int y= 0; y < canvas.getHeight(); y++) {
