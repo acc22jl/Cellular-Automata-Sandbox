@@ -6,14 +6,15 @@ import java.util.Random;
 
 public class CellDivision extends Rule{
 
-    double divisionProbability;
-    Random rand = new Random();
+    private double divisionProbability;
+    private final Random rand = new Random();
 
 
-    public CellDivision(BufferedImage canvas, double divisionProbability) {
+    public CellDivision(BufferedImage canvas, double divisionProbability, double probability) {
         this.canvas = canvas;
         this.divisionProbability = divisionProbability;
-        this.ruleType = "CellDivision";
+        this.probability = probability;
+        ruleType = "CellDivision";
     }
 
     private boolean hasEmptySpace(int x, int y) {
@@ -69,12 +70,12 @@ public class CellDivision extends Rule{
     }
 
     @Override public BufferedImage applyRule() {
-        BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
-
-        //Create a copy of the current canvas so new child cells don't create another child in the same iteration
-        Graphics2D g = result.createGraphics();
-        g.drawImage(canvas, 0, 0, null);
-        g.dispose();
+        BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
+        for (int x = 0; x < canvas.getWidth(); x++) {
+            for (int y = 0; y < canvas.getHeight(); y++) {
+                result.setRGB(x, y, canvas.getRGB(x, y));
+            }
+        }
 
         for (int x = 0; x < canvas.getWidth(); x++) {
             for (int y = 0; y < canvas.getHeight(); y++) {
@@ -86,6 +87,14 @@ public class CellDivision extends Rule{
             }
         }
         return result;
+    }
+
+    public void setDivisionProbability(double divisionProbability) {
+        this.divisionProbability = divisionProbability;
+    }
+
+    public double getDivisionProbability() {
+        return divisionProbability;
     }
 
 }

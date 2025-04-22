@@ -9,17 +9,18 @@ public class ImmediateNeighbours extends Rule {
     int maxNeighbours;
 
     public ImmediateNeighbours(BufferedImage canvas, int minNeighbours) {
-        this.ruleType = "ImmediateNeighbours";
         this.canvas = canvas;
         this.minNeighbours = minNeighbours;
         maxNeighbours = 8;
+        ruleType = "ImmediateNeighbours";
     }
 
-    public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours) {
-        this.ruleType = "ImmediateNeighbours";
+    public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours, double probability) {
         this.canvas = canvas;
         this.minNeighbours = minNeighbours;
         this.maxNeighbours = maxNeighbours;
+        this.probability = probability;
+        ruleType = "ImmediateNeighbours";
     }
 
     @Override public BufferedImage applyRule() {
@@ -57,5 +58,10 @@ public class ImmediateNeighbours extends Rule {
 
         canvas = result;
         return canvas;
+    }
+
+    @Override
+    public String toString() {
+        return("ImmediateNeighbours, " + minNeighbours + ", " + maxNeighbours + ", " + probability);
     }
 }

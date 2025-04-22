@@ -8,7 +8,7 @@ import java.util.List;
 
 public class State {
 
-    private List<Rule> rules;
+    public List<Rule> rules;
     private String name;
     private Color colour;
 
@@ -19,11 +19,13 @@ public class State {
     }
 
     //TODO add empty error exception
-    public BufferedImage applyState() {
-        BufferedImage result = rules.get(0).getCanvas();
-        for (Rule rule : rules) {
-            rule.canvas = result;
-            result = rule.applyRule();
+    public BufferedImage applyState(BufferedImage currentCanvas) {
+        BufferedImage result = currentCanvas;
+        if (!rules.isEmpty()) {
+            for (Rule rule : rules) {
+                rule.canvas = result;
+                result = rule.applyRule();
+            }
         }
         return result;
     }
