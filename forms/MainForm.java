@@ -6,6 +6,7 @@ import java.awt.*;
 import java.awt.Graphics;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Random;
 
@@ -14,29 +15,54 @@ public class MainForm extends JFrame {
     private JTabbedPane tabbedPane1;
     private JScrollPane listScrollPane;
     private JPanel drawingPanel;
+
     private JButton simStepButton;
     private JTextField minNeighbourField;
     private JTextField maxNeighbourField;
+
     private JTextField probabilityField;
     private JButton cellDivButton;
+
     private JTextField setupProbabilityField;
     private JButton randomiseButton;
+
     private JTextField timeLimitField;
+
     private JTextField fuelCostField;
     private JTextField fuelReplenishField;
+
     private JTable ruleTable;
+
     private JComboBox ruleTypeComboBox;
+    private JButton addRuleButton;
+
     private JTextField minNeighbourField1;
     private JTextField maxNeighbourField1;
     private JTextField probabilityField1;
-    private JButton addRuleButton;
+    private JLabel minimumNeighboursLabel;
+    private JLabel maximumNeighboursLabel;
+    private JLabel ruleProbabilityLabel1;
+
     private JTextField cellToDivProbabilityField1;
     private JTextField cellDivProbabilityField1;
+    private JLabel divisionProbabilityLabel;
+    private JLabel ruleProbabilityLabel2;
+
     private JTextField cellLifeSpanField1;
+    private JLabel cellLifespanLabel;
+
     private JButton simStepButton1;
+
+    private JTextField stateNameField;
+    private JTextField redField;
+    private JTextField greenField;
+    private JTextField blueField;
+    private JButton addStateButton;
+
+
     private int[][] timeLeft;
     private int[][] fuel;
-    private State[] states;
+    private ArrayList<State> states;
 
 
     public MainForm() {
@@ -55,9 +81,13 @@ public class MainForm extends JFrame {
         createTimesArray();
         createFuelArray();
 
+        states = new ArrayList<>();
+
         State black = new State("Black", Color.BLACK);
         State white = new State("White", Color.WHITE);
-        states = new State[]{black, white};
+
+        states.add(black);
+        states.add(white);
 
 
 
@@ -102,20 +132,106 @@ public class MainForm extends JFrame {
         addRuleButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 addRule();
-                System.out.println(states[0].getRule(0));
-                System.out.println(states[0].rules);
+                System.out.println(states.get(0).getRule(0));
+                System.out.println(states.get(0).rules);
                 BufferedImage current = ((DrawingPanel) drawingPanel).getCanvas();
-                ((DrawingPanel) drawingPanel).setCanvas(states[0].applyState(current));
+                ((DrawingPanel) drawingPanel).setCanvas(states.get(0).applyState(current));
             }
         });
 
         simStepButton1.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
-                ((DrawingPanel) drawingPanel).setCanvas(states[0].applyState(canvas));
+                ((DrawingPanel) drawingPanel).setCanvas(states.get(0).applyState(canvas));
             }
         });
+
+        addStateButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String stateName = stateNameField.getText();
+                int r = Integer.parseInt(redField.getText());
+                int g = Integer.parseInt(greenField.getText());
+                int b = Integer.parseInt(blueField.getText());
+                State state = new State(stateName, new Color(r, g, b));
+                states.add(state);
+            }
+        });
+
+        ruleTypeComboBox.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Immediate Neighbours")) {
+                    minNeighbourField1.setVisible(true);
+                    minimumNeighboursLabel.setVisible(true);
+                    maxNeighbourField1.setVisible(true);
+                    maximumNeighboursLabel.setVisible(true);
+                    probabilityField1.setVisible(true);
+                    ruleProbabilityLabel1.setVisible(true);
+
+                    cellToDivProbabilityField1.setVisible(false);
+                    divisionProbabilityLabel.setVisible(false);
+                    cellDivProbabilityField1.setVisible(false);
+                    ruleProbabilityLabel2.setVisible(false);
+
+                    cellLifeSpanField1.setVisible(false);
+                    cellLifespanLabel.setVisible(false);
+                    pack();
+                }
+                else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Division")) {
+                    minNeighbourField1.setVisible(false);
+                    minimumNeighboursLabel.setVisible(false);
+                    maxNeighbourField1.setVisible(false);
+                    maximumNeighboursLabel.setVisible(false);
+                    probabilityField1.setVisible(false);
+                    ruleProbabilityLabel1.setVisible(false);
+
+                    cellToDivProbabilityField1.setVisible(true);
+                    divisionProbabilityLabel.setVisible(true);
+                    cellDivProbabilityField1.setVisible(true);
+                    ruleProbabilityLabel2.setVisible(true);
+
+                    cellLifeSpanField1.setVisible(false);
+                    cellLifespanLabel.setVisible(false);
+                    pack();
+                }
+                else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Time Limit")) {
+                    minNeighbourField1.setVisible(false);
+                    minimumNeighboursLabel.setVisible(false);
+                    maxNeighbourField1.setVisible(false);
+                    maximumNeighboursLabel.setVisible(false);
+                    probabilityField1.setVisible(false);
+                    ruleProbabilityLabel1.setVisible(false);
+
+                    cellToDivProbabilityField1.setVisible(false);
+                    divisionProbabilityLabel.setVisible(false);
+                    cellDivProbabilityField1.setVisible(false);
+                    ruleProbabilityLabel2.setVisible(false);
+
+                    cellLifeSpanField1.setVisible(true);
+                    cellLifespanLabel.setVisible(true);
+                    pack();
+                }
+            }
+        });
+        setupFields();
         pack();
+    }
+
+    private void setupFields() {
+            minNeighbourField.setVisible(true);
+            minimumNeighboursLabel.setVisible(true);
+            maxNeighbourField.setVisible(true);
+            maximumNeighboursLabel.setVisible(true);
+            probabilityField1.setVisible(true);
+            ruleProbabilityLabel1.setVisible(true);
+
+            cellToDivProbabilityField1.setVisible(false);
+            divisionProbabilityLabel.setVisible(false);
+            cellDivProbabilityField1.setVisible(false);
+            ruleProbabilityLabel2.setVisible(false);
+
+            cellLifeSpanField1.setVisible(false);
+            cellLifespanLabel.setVisible(false);
+            pack();
     }
 
     //TODO generalise it for different states and colours
@@ -126,19 +242,19 @@ public class MainForm extends JFrame {
             int maxNeighbours = Integer.parseInt(maxNeighbourField1.getText());
             BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             double probability = Double.parseDouble(probabilityField1.getText());
-            states[0].addRule(new ImmediateNeighbours(canvas, minNeighbours, maxNeighbours, probability));
+            states.get(0).addRule(new ImmediateNeighbours(canvas, minNeighbours, maxNeighbours, probability));
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Division")) {
             double cellDivProbability = Double.parseDouble(cellToDivProbabilityField1.getText());
             double probability = Double.parseDouble(cellDivProbabilityField1.getText());
             BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
-            states[0].addRule(new CellDivision(canvas, cellDivProbability,probability));
+            states.get(0).addRule(new CellDivision(canvas, cellDivProbability,probability));
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Time Limit")) {
             int cellLifeSpan = Integer.parseInt(cellLifeSpanField1.getText());
             BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             createTimesArray();
-            states[0].addRule(new CellTimeLimit(canvas, cellLifeSpan, timeLeft));
+            states.get(0).addRule(new CellTimeLimit(canvas, cellLifeSpan, timeLeft));
         }
 
     }
