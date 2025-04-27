@@ -11,6 +11,9 @@ public class State {
     public List<Rule> rules;
     private String name;
     private Color colour;
+    private double fuelCost;
+
+    //TODO incorporate fuelCost
 
     public State(String name, Color colour) {
         this.name = name;
@@ -18,7 +21,6 @@ public class State {
         this.rules = new ArrayList<>();
     }
 
-    //TODO add empty error exception
     public BufferedImage applyState(BufferedImage currentCanvas) {
         BufferedImage result = currentCanvas;
         if (!rules.isEmpty()) {
@@ -42,11 +44,24 @@ public class State {
         return rules.get(index);
     }
 
+    public String getName() {
+        return name;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
 
+    public Color getColour() {
+        return colour;
+    }
+
     public void setColour(Color colour) {
         this.colour = colour;
+    }
+
+    @Override
+    public String toString() {
+        return name;
     }
 }

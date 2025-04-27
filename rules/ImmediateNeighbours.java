@@ -2,11 +2,15 @@ package rules;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.Random;
 
 public class ImmediateNeighbours extends Rule {
 
     int minNeighbours;
     int maxNeighbours;
+    State underpopulationState;
+    State inBoundState;
+    State overpopulationState;
 
     public ImmediateNeighbours(BufferedImage canvas, int minNeighbours) {
         this.canvas = canvas;
@@ -15,49 +19,61 @@ public class ImmediateNeighbours extends Rule {
         ruleType = "ImmediateNeighbours";
     }
 
-    public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours, double probability) {
+    public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours, double probability,
+                                State underpopulationState, State inBoundState, State overpopulationState) {
         this.canvas = canvas;
         this.minNeighbours = minNeighbours;
         this.maxNeighbours = maxNeighbours;
         this.probability = probability;
+        this.underpopulationState = underpopulationState;
+        this.inBoundState = inBoundState;
+        this.overpopulationState = overpopulationState;
         ruleType = "ImmediateNeighbours";
     }
 
     @Override public BufferedImage applyRule() {
         BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
-        for (int x = 0; x < canvas.getWidth(); x++) {
-            for (int y= 0; y < canvas.getHeight(); y++) {
+        Random rand = new Random();
+        if (rand.nextDouble() < probability) {
+            for (int x = 0; x < canvas.getWidth(); x++) {
+                for (int y = 0; y < canvas.getHeight(); y++) {
 
-                int counter = 0;
+                    int counter = 0;
 
-                for (int xoffset = -1; xoffset <= 1; xoffset++) {
-                    for (int yoffset = -1; yoffset <= 1; yoffset++) {
-                        if (xoffset == 0 && yoffset == 0) {
-                            continue;
-                        }
+                    for (int xoffset = -1; xoffset <= 1; xoffset++) {
+                        for (int yoffset = -1; yoffset <= 1; yoffset++) {
+                            if (xoffset == 0 && yoffset == 0) {
+                                continue;
+                            }
 
-                        int xcheck = x + xoffset;
-                        int ycheck = y + yoffset;
+                            int xcheck = x + xoffset;
+                            int ycheck = y + yoffset;
 
-                        if (xcheck >= 0 && xcheck < canvas.getWidth() && ycheck >= 0 && ycheck < canvas.getHeight()) {
-                            if (canvas.getRGB(xcheck, ycheck) == Color.BLACK.getRGB()) {
-                                counter++;
+                            if (xcheck >= 0 && xcheck < canvas.getWidth() && ycheck >= 0 && ycheck < canvas.getHeight()) {
+                                if (canvas.getRGB(xcheck, ycheck) == Color.BLACK.getRGB()) {
+                                    counter++;
+                                }
                             }
                         }
                     }
-                }
 
-                if (counter >= minNeighbours && counter <= maxNeighbours) {
-                    result.setRGB(x, y, Color.BLACK.getRGB());
-                }
-                else{
-                    result.setRGB(x, y, Color.WHITE.getRGB());
+
+                    if (counter >= minNeighbours && counter <= maxNeighbours) {
+                        result.setRGB(x, y, inBoundState.getColour().getRGB());
+                    } else if (counter < minNeighbours) {
+                        result.setRGB(x, y, underpopulationState.getColour().getRGB());
+                    } else {
+                        result.setRGB(x, y, overpopulationState.getColour().getRGB());
+                    }
                 }
             }
-        }
 
-        canvas = result;
-        return canvas;
+            canvas = result;
+            return canvas;
+        }
+        else {
+            return canvas;
+        }
     }
 
     @Override

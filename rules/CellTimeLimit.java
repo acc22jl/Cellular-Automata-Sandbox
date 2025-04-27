@@ -3,6 +3,9 @@ package rules;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
+//TODO potentially extremely simplify this class to basically only set the time limit
+// could simplify the logic to a great extent
+
 public class CellTimeLimit extends Rule {
     private int timeLimit;
     private int[][] timeLeft;

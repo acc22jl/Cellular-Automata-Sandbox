@@ -16,13 +16,6 @@ public class MainForm extends JFrame {
     private JScrollPane listScrollPane;
     private JPanel drawingPanel;
 
-    private JButton simStepButton;
-    private JTextField minNeighbourField;
-    private JTextField maxNeighbourField;
-
-    private JTextField probabilityField;
-    private JButton cellDivButton;
-
     private JTextField setupProbabilityField;
     private JButton randomiseButton;
 
@@ -33,9 +26,13 @@ public class MainForm extends JFrame {
 
     private JTable ruleTable;
 
+    private JComboBox addRuleStateComboBox;
+    private JLabel addRuleStateLabel;
     private JComboBox ruleTypeComboBox;
     private JButton addRuleButton;
 
+    private JComboBox underpopulationStateComboBox;
+    private JLabel stateForUnderpopulationLabel;
     private JTextField minNeighbourField1;
     private JTextField maxNeighbourField1;
     private JTextField probabilityField1;
@@ -59,6 +56,13 @@ public class MainForm extends JFrame {
     private JTextField blueField;
     private JButton addStateButton;
 
+    private JComboBox randomiseSetupStates;
+    private JCheckBox keepExistingCellsCheckBox;
+    private JComboBox inBoundsStateComboBox;
+    private JComboBox overpopulationStateComboBox;
+    private JLabel stateForInBoundsLabel;
+    private JLabel stateForOverpopulationLabel;
+
 
     private int[][] timeLeft;
     private int[][] fuel;
@@ -71,12 +75,6 @@ public class MainForm extends JFrame {
         setContentPane(contentPane);
         setLocationRelativeTo(null);
         setBounds(0, 0, 200, 200);
-        setSize(2000, 2000);
-
-        ruleTypeComboBox.addItem("Immediate Neighbours");
-        ruleTypeComboBox.addItem("Cell Division");
-        ruleTypeComboBox.addItem("Cell Time Limit");
-        ruleTypeComboBox.setSelectedIndex(0);
 
         createTimesArray();
         createFuelArray();
@@ -89,38 +87,6 @@ public class MainForm extends JFrame {
         states.add(black);
         states.add(white);
 
-
-
-        simStepButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                int minNeighbours = Integer.parseInt(minNeighbourField.getText());
-                ImmediateNeighbours rule;
-                if (maxNeighbourField.getText().isEmpty()) {
-                    rule = new ImmediateNeighbours(((DrawingPanel) drawingPanel).getCanvas(), minNeighbours);
-                }
-                else {
-                    int maxNeighbours = Integer.parseInt(maxNeighbourField.getText());
-                    rule = new ImmediateNeighbours(((DrawingPanel) drawingPanel).getCanvas(), minNeighbours, maxNeighbours, 1);
-                }
-                //checkFuel(checkTimeout(rule.applyRule()));
-                ((DrawingPanel) drawingPanel).setCanvas(checkFuel(checkTimeout(rule.applyRule())));
-                //((DrawingPanel) drawingPanel).setCanvas(rule.applyRule());
-            }
-        });
-
-        cellDivButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                double divisionProbability = Double.parseDouble(probabilityField.getText());
-                CellDivision rule;
-                if (0 <= divisionProbability && divisionProbability <= 1) {
-                    rule = new CellDivision(((DrawingPanel) drawingPanel).getCanvas(), divisionProbability, 1);
-                }
-                else {
-                    rule = new CellDivision(((DrawingPanel) drawingPanel).getCanvas(), 1, 1);
-                }
-                ((DrawingPanel) drawingPanel).setCanvas(checkFuel(checkTimeout(rule.applyRule())));
-            }
-        });
 
         randomiseButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -141,8 +107,13 @@ public class MainForm extends JFrame {
 
         simStepButton1.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
-                ((DrawingPanel) drawingPanel).setCanvas(states.get(0).applyState(canvas));
+                BufferedImage result = ((DrawingPanel) drawingPanel).getCanvas();
+                BufferedImage canvas;
+                for (State state : states) {
+                    canvas = result;
+                    result = state.applyState(canvas);
+                }
+                ((DrawingPanel) drawingPanel).setCanvas(result);
             }
         });
 
@@ -150,16 +121,26 @@ public class MainForm extends JFrame {
             public void actionPerformed(ActionEvent e) {
                 String stateName = stateNameField.getText();
                 int r = Integer.parseInt(redField.getText());
+                if (r > 255) {r = 255;}
                 int g = Integer.parseInt(greenField.getText());
+                if (g > 255) {g = 255;}
                 int b = Integer.parseInt(blueField.getText());
+                if (b > 255) {b = 255;}
                 State state = new State(stateName, new Color(r, g, b));
                 states.add(state);
+                populateStateComboBoxes();
             }
         });
 
         ruleTypeComboBox.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Immediate Neighbours")) {
+                    underpopulationStateComboBox.setVisible(true);
+                    stateForUnderpopulationLabel.setVisible(true);
+                    inBoundsStateComboBox.setVisible(true);
+                    stateForInBoundsLabel.setVisible(true);
+                    overpopulationStateComboBox.setVisible(true);
+                    stateForOverpopulationLabel.setVisible(true);
                     minNeighbourField1.setVisible(true);
                     minimumNeighboursLabel.setVisible(true);
                     maxNeighbourField1.setVisible(true);
@@ -177,6 +158,12 @@ public class MainForm extends JFrame {
                     pack();
                 }
                 else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Division")) {
+                    underpopulationStateComboBox.setVisible(false);
+                    stateForUnderpopulationLabel.setVisible(false);
+                    inBoundsStateComboBox.setVisible(false);
+                    stateForInBoundsLabel.setVisible(false);
+                    overpopulationStateComboBox.setVisible(false);
+                    stateForOverpopulationLabel.setVisible(false);
                     minNeighbourField1.setVisible(false);
                     minimumNeighboursLabel.setVisible(false);
                     maxNeighbourField1.setVisible(false);
@@ -194,6 +181,12 @@ public class MainForm extends JFrame {
                     pack();
                 }
                 else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Time Limit")) {
+                    underpopulationStateComboBox.setVisible(false);
+                    stateForUnderpopulationLabel.setVisible(false);
+                    inBoundsStateComboBox.setVisible(false);
+                    stateForInBoundsLabel.setVisible(false);
+                    overpopulationStateComboBox.setVisible(false);
+                    stateForOverpopulationLabel.setVisible(false);
                     minNeighbourField1.setVisible(false);
                     minimumNeighboursLabel.setVisible(false);
                     maxNeighbourField1.setVisible(false);
@@ -212,14 +205,21 @@ public class MainForm extends JFrame {
                 }
             }
         });
-        setupFields();
+        setupUI();
+        populateStateComboBoxes();
         pack();
     }
 
-    private void setupFields() {
-            minNeighbourField.setVisible(true);
+    private void setupUI() {
+            underpopulationStateComboBox.setVisible(true);
+            stateForUnderpopulationLabel.setVisible(true);
+            inBoundsStateComboBox.setVisible(true);
+            stateForInBoundsLabel.setVisible(true);
+            overpopulationStateComboBox.setVisible(true);
+            stateForOverpopulationLabel.setVisible(true);
+            minNeighbourField1.setVisible(true);
             minimumNeighboursLabel.setVisible(true);
-            maxNeighbourField.setVisible(true);
+            maxNeighbourField1.setVisible(true);
             maximumNeighboursLabel.setVisible(true);
             probabilityField1.setVisible(true);
             ruleProbabilityLabel1.setVisible(true);
@@ -232,6 +232,26 @@ public class MainForm extends JFrame {
             cellLifeSpanField1.setVisible(false);
             cellLifespanLabel.setVisible(false);
             pack();
+
+            ruleTypeComboBox.addItem("Immediate Neighbours");
+            ruleTypeComboBox.addItem("Cell Division");
+            ruleTypeComboBox.addItem("Cell Time Limit");
+            ruleTypeComboBox.setSelectedIndex(0);
+    }
+
+    private void populateStateComboBoxes() {
+        addRuleStateComboBox.removeAllItems();
+        randomiseSetupStates.removeAllItems();
+        underpopulationStateComboBox.removeAllItems();
+        inBoundsStateComboBox.removeAllItems();
+        overpopulationStateComboBox.removeAllItems();
+        for (State state: states) {
+            addRuleStateComboBox.addItem(state);
+            randomiseSetupStates.addItem(state);
+            underpopulationStateComboBox.addItem(state);
+            inBoundsStateComboBox.addItem(state);
+            overpopulationStateComboBox.addItem(state);
+        }
     }
 
     //TODO generalise it for different states and colours
@@ -242,7 +262,11 @@ public class MainForm extends JFrame {
             int maxNeighbours = Integer.parseInt(maxNeighbourField1.getText());
             BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             double probability = Double.parseDouble(probabilityField1.getText());
-            states.get(0).addRule(new ImmediateNeighbours(canvas, minNeighbours, maxNeighbours, probability));
+            State underpopulation = (State) underpopulationStateComboBox.getSelectedItem();
+            State inbound = (State) inBoundsStateComboBox.getSelectedItem();
+            State overpopulation = (State) overpopulationStateComboBox.getSelectedItem();
+            states.get(0).addRule(new ImmediateNeighbours(canvas, minNeighbours, maxNeighbours,
+                    probability, underpopulation, inbound, overpopulation));
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Division")) {
             double cellDivProbability = Double.parseDouble(cellToDivProbabilityField1.getText());
@@ -282,21 +306,29 @@ public class MainForm extends JFrame {
 
     private BufferedImage randomiseSetup(double probability) {
         Random rand = new Random();
-        BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
+        int width = ((DrawingPanel) drawingPanel).getCanvas().getWidth();
+        int height = ((DrawingPanel) drawingPanel).getCanvas().getHeight();
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        State state = (State) randomiseSetupStates.getSelectedItem();
+        int color = state.getColour().getRGB();
         for (int x = 0; x < result.getWidth(); x++) {
             for (int y = 0; y < result.getHeight(); y++) {
                 if (rand.nextDouble() < probability) {
-                    result.setRGB(x, y, Color.BLACK.getRGB());
+                    result.setRGB(x, y, color);
                 }
                 else {
-                    result.setRGB(x, y, Color.WHITE.getRGB());
+                    if (keepExistingCellsCheckBox.isSelected()) {
+                        result.setRGB(x, y, ((DrawingPanel) drawingPanel).getCanvas().getRGB(x,y));
+                    }
+                    else {
+                        result.setRGB(x, y, Color.WHITE.getRGB());
+                    }
+
                 }
             }
         }
         return result;
     }
-
-    //TODO incorporate timeout into other rules
 
     private BufferedImage checkTimeout(BufferedImage canvas) {
         for (int x=0; x<canvas.getWidth(); x++) {

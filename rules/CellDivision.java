@@ -70,23 +70,29 @@ public class CellDivision extends Rule{
     }
 
     @Override public BufferedImage applyRule() {
-        BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
-        for (int x = 0; x < canvas.getWidth(); x++) {
-            for (int y = 0; y < canvas.getHeight(); y++) {
-                result.setRGB(x, y, canvas.getRGB(x, y));
-            }
-        }
-
-        for (int x = 0; x < canvas.getWidth(); x++) {
-            for (int y = 0; y < canvas.getHeight(); y++) {
-
-                if (canvas.getRGB(x, y) == Color.BLACK.getRGB() && hasEmptySpace(x, y) && rand.nextDouble() < divisionProbability) {
-                    setChildCell(x, y, result);
+        Random rand = new Random();
+        if (rand.nextDouble() < probability) {
+            BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
+            for (int x = 0; x < canvas.getWidth(); x++) {
+                for (int y = 0; y < canvas.getHeight(); y++) {
+                    result.setRGB(x, y, canvas.getRGB(x, y));
                 }
-
             }
+
+            for (int x = 0; x < canvas.getWidth(); x++) {
+                for (int y = 0; y < canvas.getHeight(); y++) {
+
+                    if (canvas.getRGB(x, y) == Color.BLACK.getRGB() && hasEmptySpace(x, y) && rand.nextDouble() < divisionProbability) {
+                        setChildCell(x, y, result);
+                    }
+
+                }
+            }
+            return result;
         }
-        return result;
+        else {
+            return canvas;
+        }
     }
 
     public void setDivisionProbability(double divisionProbability) {
