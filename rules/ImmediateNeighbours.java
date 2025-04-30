@@ -8,9 +8,11 @@ public class ImmediateNeighbours extends Rule {
 
     int minNeighbours;
     int maxNeighbours;
+    State currentState;
     State underpopulationState;
     State inBoundState;
     State overpopulationState;
+    SimulationContext simulationContext;
 
     public ImmediateNeighbours(BufferedImage canvas, int minNeighbours) {
         this.canvas = canvas;
@@ -19,15 +21,17 @@ public class ImmediateNeighbours extends Rule {
         ruleType = "ImmediateNeighbours";
     }
 
-    public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours, double probability,
-                                State underpopulationState, State inBoundState, State overpopulationState) {
+    public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours, double probability, State currentState,
+                                State underpopulationState, State inBoundState, State overpopulationState, SimulationContext simulationContext) {
         this.canvas = canvas;
         this.minNeighbours = minNeighbours;
         this.maxNeighbours = maxNeighbours;
         this.probability = probability;
+        this.currentState = currentState;
         this.underpopulationState = underpopulationState;
         this.inBoundState = inBoundState;
         this.overpopulationState = overpopulationState;
+        this.simulationContext = simulationContext;
         ruleType = "ImmediateNeighbours";
     }
 
@@ -50,7 +54,7 @@ public class ImmediateNeighbours extends Rule {
                             int ycheck = y + yoffset;
 
                             if (xcheck >= 0 && xcheck < canvas.getWidth() && ycheck >= 0 && ycheck < canvas.getHeight()) {
-                                if (canvas.getRGB(xcheck, ycheck) == Color.BLACK.getRGB()) {
+                                if (canvas.getRGB(xcheck, ycheck) == currentState.getColour().getRGB()) {
                                     counter++;
                                 }
                             }
@@ -60,14 +64,23 @@ public class ImmediateNeighbours extends Rule {
 
                     if (counter >= minNeighbours && counter <= maxNeighbours) {
                         result.setRGB(x, y, inBoundState.getColour().getRGB());
+                        if (simulationContext.getCanvas().getRGB(x, y) != inBoundState.getColour().getRGB()) {
+                            simulationContext.getTimeLeft()[y][x] = 0;
+                        }
                     } else if (counter < minNeighbours) {
                         result.setRGB(x, y, underpopulationState.getColour().getRGB());
+                        if (simulationContext.getCanvas().getRGB(x, y) != underpopulationState.getColour().getRGB()) {
+                            simulationContext.getTimeLeft()[y][x] = 0;
+                        }
                     } else {
                         result.setRGB(x, y, overpopulationState.getColour().getRGB());
+                        if (simulationContext.getCanvas().getRGB(x, y) != overpopulationState.getColour().getRGB()) {
+                            simulationContext.getTimeLeft()[y][x] = 0;
+                        }
                     }
                 }
             }
-
+            simulationContext.setCanvas(result);
             canvas = result;
             return canvas;
         }

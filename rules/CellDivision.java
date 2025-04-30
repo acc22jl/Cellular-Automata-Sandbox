@@ -7,13 +7,18 @@ import java.util.Random;
 public class CellDivision extends Rule{
 
     private double divisionProbability;
+    private State currentState;
+    private State childState;
     private final Random rand = new Random();
+    private SimulationContext simulationContext;
 
 
-    public CellDivision(BufferedImage canvas, double divisionProbability, double probability) {
+    public CellDivision(BufferedImage canvas, double divisionProbability, double probability, State currentState, State childState) {
         this.canvas = canvas;
         this.divisionProbability = divisionProbability;
         this.probability = probability;
+        this.currentState = currentState;
+        this.childState = childState;
         ruleType = "CellDivision";
     }
 
@@ -23,7 +28,7 @@ public class CellDivision extends Rule{
             if (xcheck < 0 || xcheck >= canvas.getWidth()) {
                 continue;
             }
-            if (canvas.getRGB(xcheck, y) == Color.WHITE.getRGB()) {
+            if (canvas.getRGB(xcheck, y) != currentState.getColour().getRGB()) {
                 return true;
             }
         }
@@ -32,7 +37,7 @@ public class CellDivision extends Rule{
             if (ycheck < 0 || ycheck >= canvas.getHeight()) {
                 continue;
             }
-            if (canvas.getRGB(x, ycheck) == Color.WHITE.getRGB()) {
+            if (canvas.getRGB(x, ycheck) != currentState.getColour().getRGB()) {
                 return true;
             }
         }
@@ -61,8 +66,9 @@ public class CellDivision extends Rule{
                     break;
             }
             if (!(xcheck < 0 || xcheck >= canvas.getWidth() || ycheck < 0 || ycheck >= canvas.getHeight())) {
-                if (canvas.getRGB(xcheck, ycheck) == Color.WHITE.getRGB()) {
-                    result.setRGB(xcheck, ycheck, Color.BLACK.getRGB());
+                if (canvas.getRGB(xcheck, ycheck) != currentState.getColour().getRGB()) {
+                    result.setRGB(xcheck, ycheck, childState.getColour().getRGB());
+                    simulationContext.getTimeLeft()[ycheck][xcheck] = 0;
                     break;
                 }
             }
@@ -82,7 +88,7 @@ public class CellDivision extends Rule{
             for (int x = 0; x < canvas.getWidth(); x++) {
                 for (int y = 0; y < canvas.getHeight(); y++) {
 
-                    if (canvas.getRGB(x, y) == Color.BLACK.getRGB() && hasEmptySpace(x, y) && rand.nextDouble() < divisionProbability) {
+                    if (canvas.getRGB(x, y) == currentState.getColour().getRGB() && hasEmptySpace(x, y) && rand.nextDouble() < divisionProbability) {
                         setChildCell(x, y, result);
                     }
 
