@@ -103,8 +103,27 @@ public class ImmediateNeighbours extends Rule {
         }
     }
 
+    /*
     @Override
     public String toString() {
-        return("ImmediateNeighbours, " + minNeighbours + ", " + maxNeighbours + ", " + probability);
+        return("ImmediateNeighbours: min=" + minNeighbours + ", max=" + maxNeighbours + ", probability=" + probability +
+                ", low State=" + underpopulationState + ", inBound State=" + inBoundState + ", overpopulation State=" + overpopulationState +
+                ", ignoreLow=" + ignoreUnderpopulation + ", ignoreHigh=" + ignoreOverpopulation);
+    }
+    */
+
+    @Override
+    public String toString() {
+        return "ImmediateNeighbours{" +
+                "minNeighbours=" + minNeighbours +
+                ", maxNeighbours=" + maxNeighbours +
+                ", currentState=" + currentState +
+                ", underpopulationState=" + underpopulationState +
+                ", inBoundState=" + inBoundState +
+                ", overpopulationState=" + overpopulationState +
+                ", ignoreUnderpopulation=" + ignoreUnderpopulation +
+                ", ignoreOverpopulation=" + ignoreOverpopulation +
+                ", probability=" + probability +
+                '}';
     }
 }

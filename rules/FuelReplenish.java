@@ -31,4 +31,11 @@ public class FuelReplenish extends Rule {
         }
         return canvas;
     }
+
+    @Override
+    public String toString() {
+        return "FuelReplenish{" +
+                "replenishRate=" + replenishRate +
+                '}';
+    }
 }

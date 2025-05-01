@@ -73,12 +73,18 @@ public class MainForm extends JFrame {
     private JButton editStateButton;
 
     private JTextArea rulesListTextArea;
+    private JComboBox drawingStateComboBox;
+    private JTextField ovalWidthTextField;
+    private JTextField ovalHeightTextField;
+    private JButton drawingToolSubmitButton;
 
     private int[][] timeLeft;
-    private int[][] fuel;
     private ArrayList<State> states;
     private SimulationContext simulationContext;
 
+    private int drawingWidth;
+    private int drawingHeight;
+    private State drawingState;
 
     public MainForm() {
         setTitle("Main Form");
@@ -88,7 +94,6 @@ public class MainForm extends JFrame {
         setBounds(0, 0, 200, 200);
 
         createTimesArray();
-        createFuelArray();
 
         states = new ArrayList<>();
 
@@ -99,6 +104,10 @@ public class MainForm extends JFrame {
         states.add(black);
 
         BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
+        drawingWidth = 4;
+        drawingHeight = 4;
+        drawingState = states.get(1);
+
         simulationContext = new SimulationContext(canvas, canvas.getWidth(), canvas.getHeight());
 
         randomiseButton.addActionListener(new ActionListener() {
@@ -111,6 +120,7 @@ public class MainForm extends JFrame {
         addRuleButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 addRule();
+                fillRulesListText();
             }
         });
 
@@ -139,6 +149,7 @@ public class MainForm extends JFrame {
                 State state = new State(stateName, new Color(r, g, b), fuelCost);
                 states.add(state);
                 populateStateComboBoxes();
+                fillRulesListText();
             }
         });
 
@@ -310,6 +321,16 @@ public class MainForm extends JFrame {
                 state.setFuelCost(fuel);
                 populateStateComboBoxes();
                 editStateComboBox.setSelectedIndex(index);
+                fillRulesListText();
+            }
+        });
+
+        drawingToolSubmitButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                drawingState = (State) drawingStateComboBox.getSelectedItem();
+                drawingWidth = Integer.parseInt(ovalWidthTextField.getText());
+                drawingHeight = Integer.parseInt(ovalHeightTextField.getText());
+                ((DrawingPanel) drawingPanel).getCanvasGraphics().setColor(drawingState.getColour());
             }
         });
         populateStateComboBoxes();
@@ -359,11 +380,22 @@ public class MainForm extends JFrame {
 
             State state = (State) editStateComboBox.getSelectedItem();
             fillEditStateFields(state);
+            fillRulesListText();
+
+            drawingStateComboBox.setSelectedIndex(1);
 
     }
 
     private void fillRulesListText() {
-
+        rulesListTextArea.setText("");
+        for (int x = 0;  x <states.size(); x++) {
+            rulesListTextArea.append(states.get(x).getName() + "\n");
+            for (int y = 0; y < states.get(x).getRules().size(); y++ ) {
+                Rule rule = states.get(x).getRule(y);
+                rulesListTextArea.append(String.valueOf(rule) + "\n");
+            }
+            rulesListTextArea.append("\n");
+        }
     }
 
     private void fillEditStateFields(State state) {
@@ -383,6 +415,7 @@ public class MainForm extends JFrame {
         childStateComboBox.removeAllItems();
         timeLimitChildStateComboBox.removeAllItems();
         editStateComboBox.removeAllItems();
+        drawingStateComboBox.removeAllItems();
         for (State state: states) {
             addRuleStateComboBox.addItem(state);
             randomiseSetupStates.addItem(state);
@@ -392,6 +425,7 @@ public class MainForm extends JFrame {
             childStateComboBox.addItem(state);
             timeLimitChildStateComboBox.addItem(state);
             editStateComboBox.addItem(state);
+            drawingStateComboBox.addItem(state);
         }
     }
 
@@ -444,17 +478,6 @@ public class MainForm extends JFrame {
         timeLeft = new int[height][width];
     }
 
-    private void createFuelArray() {
-        int height = ((DrawingPanel) drawingPanel).getCanvas().getHeight();
-        int width = ((DrawingPanel) drawingPanel).getCanvas().getWidth();
-        fuel = new int[height][width];
-        for (int i = 0; i < height; i++) {
-            for (int j = 0; j < width; j++) {
-                fuel[i][j] = 100;
-            }
-        }
-    }
-
     private void createUIComponents() {
         drawingPanel = new DrawingPanel();
     }
@@ -491,15 +514,17 @@ public class MainForm extends JFrame {
     //update timings array when drawing new cells with the mouse
     //TODO adapt for new simContext
     private void drawTimings(BufferedImage canvas) {
+        timeLeft = simulationContext.getTimeLeft();
         for (int x=0; x<canvas.getWidth(); x++) {
             for (int y=0; y<canvas.getHeight(); y++) {
-                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {
-                    if (timeLeft[y][x] == 0) {
+                if (canvas.getRGB(x, y) == drawingState.getColour().getRGB()) {
+                    if (simulationContext.getCanvas().getRGB(x, y) != drawingState.getColour().getRGB()) {
                         timeLeft[y][x] = 0;
                     }
                 }
             }
         }
+        simulationContext.setCanvas(((DrawingPanel) drawingPanel).getCanvas());
     }
 
 
@@ -529,13 +554,13 @@ public class MainForm extends JFrame {
         }
 
         public void mouseDragged(MouseEvent e) {
-            canvasGraphics.fillOval(e.getX(), e.getY(), 4, 4);
+            canvasGraphics.fillOval(e.getX(), e.getY(), drawingWidth, drawingHeight);
             drawTimings(canvas);
             repaint();
         }
 
         public void mouseClicked(MouseEvent e) {
-            canvasGraphics.fillOval(e.getX(), e.getY(), 4, 4);
+            canvasGraphics.fillOval(e.getX(), e.getY(), drawingWidth, drawingHeight);
             drawTimings(canvas);
             repaint();
         }

@@ -50,7 +50,12 @@ public class CellTimeLimit extends Rule {
         return canvas;
     }
 
+    @Override
     public String toString() {
-        return (currentState + " into " + nextState + " after " + timeLimit);
+        return "CellTimeLimit{" +
+                "timeLimit=" + timeLimit +
+                ", nextState=" + nextState +
+                ", probability=" + probability +
+                '}';
     }
 }

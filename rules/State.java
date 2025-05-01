@@ -11,7 +11,6 @@ public class State {
     public List<Rule> rules;
     private String name;
     private Color colour;
-    private int timeLimit;
     private double fuelCost;
 
     //TODO incorporate fuelCost
@@ -20,7 +19,6 @@ public class State {
         this.name = name;
         this.colour = colour;
         this.rules = new ArrayList<>();
-        this.timeLimit = 0;
         this.fuelCost = fuelCost;
     }
 
@@ -45,6 +43,10 @@ public class State {
 
     public Rule getRule(int index) {
         return rules.get(index);
+    }
+
+    public List<Rule> getRules() {
+        return rules;
     }
 
     public String getName() {

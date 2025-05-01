@@ -112,4 +112,12 @@ public class CellDivision extends Rule{
         return divisionProbability;
     }
 
+    @Override
+    public String toString() {
+        return "CellDivision{" +
+                "divisionProbability=" + divisionProbability +
+                ", childState=" + childState +
+                ", probability=" + probability +
+                '}';
+    }
 }
