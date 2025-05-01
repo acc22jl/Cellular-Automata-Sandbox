@@ -13,16 +13,12 @@ public class ImmediateNeighbours extends Rule {
     State inBoundState;
     State overpopulationState;
     SimulationContext simulationContext;
-
-    public ImmediateNeighbours(BufferedImage canvas, int minNeighbours) {
-        this.canvas = canvas;
-        this.minNeighbours = minNeighbours;
-        maxNeighbours = 8;
-        ruleType = "ImmediateNeighbours";
-    }
+    boolean ignoreUnderpopulation;
+    boolean ignoreOverpopulation;
 
     public ImmediateNeighbours(BufferedImage canvas, int minNeighbours, int maxNeighbours, double probability, State currentState,
-                                State underpopulationState, State inBoundState, State overpopulationState, SimulationContext simulationContext) {
+                                State underpopulationState, State inBoundState, State overpopulationState, SimulationContext simulationContext,
+                                    boolean ignoreUnderpopulation, boolean ignoreOverpopulation) {
         this.canvas = canvas;
         this.minNeighbours = minNeighbours;
         this.maxNeighbours = maxNeighbours;
@@ -32,6 +28,8 @@ public class ImmediateNeighbours extends Rule {
         this.inBoundState = inBoundState;
         this.overpopulationState = overpopulationState;
         this.simulationContext = simulationContext;
+        this.ignoreUnderpopulation = ignoreUnderpopulation;
+        this.ignoreOverpopulation = ignoreOverpopulation;
         ruleType = "ImmediateNeighbours";
     }
 
@@ -39,6 +37,13 @@ public class ImmediateNeighbours extends Rule {
         BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
         Random rand = new Random();
         if (rand.nextDouble() < probability) {
+
+            for (int x = 0; x < canvas.getWidth(); x++) {
+                for (int y = 0; y < canvas.getHeight(); y++) {
+                    result.setRGB(x, y, canvas.getRGB(x, y));
+                }
+            }
+
             for (int x = 0; x < canvas.getWidth(); x++) {
                 for (int y = 0; y < canvas.getHeight(); y++) {
 
@@ -63,19 +68,28 @@ public class ImmediateNeighbours extends Rule {
 
 
                     if (counter >= minNeighbours && counter <= maxNeighbours) {
-                        result.setRGB(x, y, inBoundState.getColour().getRGB());
-                        if (simulationContext.getCanvas().getRGB(x, y) != inBoundState.getColour().getRGB()) {
-                            simulationContext.getTimeLeft()[y][x] = 0;
+                        if (simulationContext.getFuel()[y][x] >= inBoundState.getFuelCost()) {
+                            result.setRGB(x, y, inBoundState.getColour().getRGB());
+                            if (simulationContext.getCanvas().getRGB(x, y) != inBoundState.getColour().getRGB()) {
+                                simulationContext.getTimeLeft()[y][x] = 0;
+                            }
+                            simulationContext.getFuel()[y][x] -= inBoundState.getFuelCost();
                         }
-                    } else if (counter < minNeighbours) {
-                        result.setRGB(x, y, underpopulationState.getColour().getRGB());
-                        if (simulationContext.getCanvas().getRGB(x, y) != underpopulationState.getColour().getRGB()) {
-                            simulationContext.getTimeLeft()[y][x] = 0;
+                    } else if (counter < minNeighbours && !ignoreUnderpopulation) {
+                        if (simulationContext.getFuel()[y][x] >= underpopulationState.getFuelCost()) {
+                            result.setRGB(x, y, underpopulationState.getColour().getRGB());
+                            if (simulationContext.getCanvas().getRGB(x, y) != underpopulationState.getColour().getRGB()) {
+                                simulationContext.getTimeLeft()[y][x] = 0;
+                            }
+                            simulationContext.getFuel()[y][x] -= underpopulationState.getFuelCost();
                         }
-                    } else {
-                        result.setRGB(x, y, overpopulationState.getColour().getRGB());
-                        if (simulationContext.getCanvas().getRGB(x, y) != overpopulationState.getColour().getRGB()) {
-                            simulationContext.getTimeLeft()[y][x] = 0;
+                    } else if (counter < minNeighbours && !ignoreOverpopulation) {
+                        if (simulationContext.getFuel()[y][x] >= overpopulationState.getFuelCost()) {
+                            result.setRGB(x, y, overpopulationState.getColour().getRGB());
+                            if (simulationContext.getCanvas().getRGB(x, y) != overpopulationState.getColour().getRGB()) {
+                                simulationContext.getTimeLeft()[y][x] = 0;
+                            }
+                            simulationContext.getFuel()[y][x] -= overpopulationState.getFuelCost();
                         }
                     }
                 }

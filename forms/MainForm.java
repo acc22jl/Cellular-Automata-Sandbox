@@ -13,24 +13,17 @@ import java.util.Random;
 public class MainForm extends JFrame {
     private JPanel contentPane;
     private JTabbedPane tabbedPane1;
-    private JScrollPane listScrollPane;
     private JPanel drawingPanel;
 
     private JTextField setupProbabilityField;
     private JButton randomiseButton;
 
-    private JTextField timeLimitField;
-
-    private JTextField fuelCostField;
-    private JTextField fuelReplenishField;
-
-    private JTable ruleTable;
-
     private JComboBox addRuleStateComboBox;
-    private JLabel addRuleStateLabel;
     private JComboBox ruleTypeComboBox;
     private JButton addRuleButton;
 
+    private JCheckBox ignoreUnderpopulationCheckBox;
+    private JCheckBox ignoreOverpopulationCheckBox;
     private JComboBox underpopulationStateComboBox;
     private JLabel stateForUnderpopulationLabel;
     private JTextField minNeighbourField1;
@@ -56,18 +49,30 @@ public class MainForm extends JFrame {
     private JTextField cellLifeSpanField1;
     private JLabel cellLifespanLabel;
 
+    private JTextField fuelReplenishRateTextField;
+    private JLabel fuelReplenishRateLabel;
+
     private JButton simStepButton1;
 
     private JTextField stateNameField;
     private JTextField redField;
     private JTextField greenField;
     private JTextField blueField;
+    private JTextField stateFuelCostTextField;
     private JButton addStateButton;
 
     private JComboBox randomiseSetupStates;
     private JCheckBox keepExistingCellsCheckBox;
 
+    private JComboBox editStateComboBox;
+    private JTextField editStateNameTextField;
+    private JTextField editStateRedTextField;
+    private JTextField editStateGreenTextField;
+    private JTextField editStateBlueTextField;
+    private JTextField editStateFuelTextField;
+    private JButton editStateButton;
 
+    private JTextArea rulesListTextArea;
 
     private int[][] timeLeft;
     private int[][] fuel;
@@ -87,8 +92,8 @@ public class MainForm extends JFrame {
 
         states = new ArrayList<>();
 
-        State white = new State("White", Color.WHITE);
-        State black = new State("Black", Color.BLACK);
+        State white = new State("White", Color.WHITE, 0);
+        State black = new State("Black", Color.BLACK, 0);
 
         states.add(white);
         states.add(black);
@@ -130,7 +135,8 @@ public class MainForm extends JFrame {
                 if (g > 255) {g = 255;}
                 int b = Integer.parseInt(blueField.getText());
                 if (b > 255) {b = 255;}
-                State state = new State(stateName, new Color(r, g, b));
+                double fuelCost = Double.parseDouble(stateFuelCostTextField.getText());
+                State state = new State(stateName, new Color(r, g, b), fuelCost);
                 states.add(state);
                 populateStateComboBoxes();
             }
@@ -139,6 +145,8 @@ public class MainForm extends JFrame {
         ruleTypeComboBox.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Immediate Neighbours")) {
+                    ignoreUnderpopulationCheckBox.setVisible(true);
+                    ignoreOverpopulationCheckBox.setVisible(true);
                     underpopulationStateComboBox.setVisible(true);
                     stateForUnderpopulationLabel.setVisible(true);
                     inBoundsStateComboBox.setVisible(true);
@@ -163,9 +171,14 @@ public class MainForm extends JFrame {
                     stateToDecayIntoLabel.setVisible(false);
                     cellLifeSpanField1.setVisible(false);
                     cellLifespanLabel.setVisible(false);
+
+                    fuelReplenishRateTextField.setVisible(false);
+                    fuelReplenishRateLabel.setVisible(false);
                     pack();
                 }
                 else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Division")) {
+                    ignoreUnderpopulationCheckBox.setVisible(false);
+                    ignoreOverpopulationCheckBox.setVisible(false);
                     underpopulationStateComboBox.setVisible(false);
                     stateForUnderpopulationLabel.setVisible(false);
                     inBoundsStateComboBox.setVisible(false);
@@ -190,9 +203,14 @@ public class MainForm extends JFrame {
                     stateToDecayIntoLabel.setVisible(false);
                     cellLifeSpanField1.setVisible(false);
                     cellLifespanLabel.setVisible(false);
+
+                    fuelReplenishRateTextField.setVisible(false);
+                    fuelReplenishRateLabel.setVisible(false);
                     pack();
                 }
                 else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Time Limit")) {
+                    ignoreUnderpopulationCheckBox.setVisible(false);
+                    ignoreOverpopulationCheckBox.setVisible(false);
                     underpopulationStateComboBox.setVisible(false);
                     stateForUnderpopulationLabel.setVisible(false);
                     inBoundsStateComboBox.setVisible(false);
@@ -217,16 +235,91 @@ public class MainForm extends JFrame {
                     stateToDecayIntoLabel.setVisible(true);
                     cellLifeSpanField1.setVisible(true);
                     cellLifespanLabel.setVisible(true);
+
+                    fuelReplenishRateTextField.setVisible(false);
+                    fuelReplenishRateLabel.setVisible(false);
+                    pack();
+                }
+                else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Fuel Replenish")) {
+                    ignoreUnderpopulationCheckBox.setVisible(false);
+                    ignoreOverpopulationCheckBox.setVisible(false);
+                    underpopulationStateComboBox.setVisible(false);
+                    stateForUnderpopulationLabel.setVisible(false);
+                    inBoundsStateComboBox.setVisible(false);
+                    stateForInBoundsLabel.setVisible(false);
+                    overpopulationStateComboBox.setVisible(false);
+                    stateForOverpopulationLabel.setVisible(false);
+                    minNeighbourField1.setVisible(false);
+                    minimumNeighboursLabel.setVisible(false);
+                    maxNeighbourField1.setVisible(false);
+                    maximumNeighboursLabel.setVisible(false);
+                    probabilityField1.setVisible(false);
+                    ruleProbabilityLabel1.setVisible(false);
+
+                    childStateComboBox.setVisible(false);
+                    childStateLabel.setVisible(false);
+                    cellToDivProbabilityField1.setVisible(false);
+                    divisionProbabilityLabel.setVisible(false);
+                    cellDivProbabilityField1.setVisible(false);
+                    ruleProbabilityLabel2.setVisible(false);
+
+                    timeLimitChildStateComboBox.setVisible(false);
+                    stateToDecayIntoLabel.setVisible(false);
+                    cellLifeSpanField1.setVisible(false);
+                    cellLifespanLabel.setVisible(false);
+
+                    fuelReplenishRateTextField.setVisible(true);
+                    fuelReplenishRateLabel.setVisible(true);
                     pack();
                 }
             }
         });
-        setupUI();
+
+        editStateComboBox.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                State state = (State) editStateComboBox.getSelectedItem();
+                if (state != null) {
+                    fillEditStateFields(state);
+                }
+            }
+        });
+
+        editStateButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                int index = editStateComboBox.getSelectedIndex();
+                State state = (State) editStateComboBox.getSelectedItem();
+                String name = editStateNameTextField.getText();
+                int red = Integer.parseInt(editStateRedTextField.getText());
+                int green = Integer.parseInt(editStateGreenTextField.getText());
+                int blue = Integer.parseInt(editStateBlueTextField.getText());
+                Color colour = new Color(red, green, blue);
+                double fuel = Double.parseDouble(editStateFuelTextField.getText());
+
+                BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
+                for (int x = 0; x < canvas.getWidth(); x++) {
+                    for (int y = 0; y < canvas.getHeight(); y++) {
+                        if (canvas.getRGB(x, y) == state.getColour().getRGB()) {
+                            canvas.setRGB(x, y, colour.getRGB());
+                        }
+                    }
+                }
+                ((DrawingPanel) drawingPanel).setCanvas(canvas);
+
+                state.setName(name);
+                state.setColour(colour);
+                state.setFuelCost(fuel);
+                populateStateComboBoxes();
+                editStateComboBox.setSelectedIndex(index);
+            }
+        });
         populateStateComboBoxes();
+        setupUI();
         pack();
     }
 
     private void setupUI() {
+            ignoreUnderpopulationCheckBox.setVisible(true);
+            ignoreOverpopulationCheckBox.setVisible(true);
             underpopulationStateComboBox.setVisible(true);
             stateForUnderpopulationLabel.setVisible(true);
             inBoundsStateComboBox.setVisible(true);
@@ -251,12 +344,34 @@ public class MainForm extends JFrame {
             stateToDecayIntoLabel.setVisible(false);
             cellLifeSpanField1.setVisible(false);
             cellLifespanLabel.setVisible(false);
+
+            fuelReplenishRateTextField.setVisible(true);
+            fuelReplenishRateLabel.setVisible(true);
             pack();
 
             ruleTypeComboBox.addItem("Immediate Neighbours");
             ruleTypeComboBox.addItem("Cell Division");
             ruleTypeComboBox.addItem("Cell Time Limit");
+            ruleTypeComboBox.addItem("Fuel Replenish");
             ruleTypeComboBox.setSelectedIndex(0);
+            ignoreUnderpopulationCheckBox.setSelected(true);
+            ignoreOverpopulationCheckBox.setSelected(true);
+
+            State state = (State) editStateComboBox.getSelectedItem();
+            fillEditStateFields(state);
+
+    }
+
+    private void fillRulesListText() {
+
+    }
+
+    private void fillEditStateFields(State state) {
+        editStateNameTextField.setText(state.getName());
+        editStateRedTextField.setText(String.valueOf(state.getColour().getRed()));
+        editStateGreenTextField.setText(String.valueOf(state.getColour().getGreen()));
+        editStateBlueTextField.setText(String.valueOf(state.getColour().getBlue()));
+        editStateFuelTextField.setText(String.valueOf(state.getFuelCost()));
     }
 
     private void populateStateComboBoxes() {
@@ -267,6 +382,7 @@ public class MainForm extends JFrame {
         overpopulationStateComboBox.removeAllItems();
         childStateComboBox.removeAllItems();
         timeLimitChildStateComboBox.removeAllItems();
+        editStateComboBox.removeAllItems();
         for (State state: states) {
             addRuleStateComboBox.addItem(state);
             randomiseSetupStates.addItem(state);
@@ -275,6 +391,7 @@ public class MainForm extends JFrame {
             overpopulationStateComboBox.addItem(state);
             childStateComboBox.addItem(state);
             timeLimitChildStateComboBox.addItem(state);
+            editStateComboBox.addItem(state);
         }
     }
 
@@ -288,9 +405,11 @@ public class MainForm extends JFrame {
             State underpopulation = (State) underpopulationStateComboBox.getSelectedItem();
             State inbound = (State) inBoundsStateComboBox.getSelectedItem();
             State overpopulation = (State) overpopulationStateComboBox.getSelectedItem();
+            boolean ignoreUnderpopulation = ignoreUnderpopulationCheckBox.isSelected();
+            boolean ignoreOverpopulation = ignoreOverpopulationCheckBox.isSelected();
             assert state != null;
             state.addRule(new ImmediateNeighbours(canvas, minNeighbours, maxNeighbours, probability,
-                    state, underpopulation, inbound, overpopulation, simulationContext));
+                    state, underpopulation, inbound, overpopulation, simulationContext, ignoreUnderpopulation, ignoreOverpopulation));
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Division")) {
             double cellDivProbability = Double.parseDouble(cellToDivProbabilityField1.getText());
@@ -311,7 +430,12 @@ public class MainForm extends JFrame {
             state.addRule(new CellTimeLimit(canvas, cellLifeSpan, currentState, childState, simulationContext));
             state.getRule(state.rules.size()-1).applyRule();
         }
-
+        else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Fuel Replenish")) {
+            double replenishRate = Double.parseDouble(fuelReplenishRateTextField.getText());
+            BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
+            assert state != null;
+            state.addRule(new FuelReplenish(canvas, replenishRate, simulationContext));
+        }
     }
 
     private void createTimesArray() {
@@ -364,68 +488,23 @@ public class MainForm extends JFrame {
         return result;
     }
 
-    private BufferedImage checkTimeout(BufferedImage canvas) {
-        for (int x=0; x<canvas.getWidth(); x++) {
-            for (int y=0; y<canvas.getHeight(); y++) {
-                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {
-                    if (timeLeft[y][x] == 0) {
-                        timeLeft[y][x] = Integer.parseInt(timeLimitField.getText());
-                    }
-                    else if (timeLeft[y][x] == 1) {
-                        timeLeft[y][x]--;
-                        canvas.setRGB(x, y, Color.WHITE.getRGB());
-                    }
-                    else {
-                        timeLeft[y][x]--;
-                    }
-                }
-            }
-        }
-        return canvas;
-    }
-
     //update timings array when drawing new cells with the mouse
+    //TODO adapt for new simContext
     private void drawTimings(BufferedImage canvas) {
         for (int x=0; x<canvas.getWidth(); x++) {
             for (int y=0; y<canvas.getHeight(); y++) {
                 if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {
                     if (timeLeft[y][x] == 0) {
-                        timeLeft[y][x] = Integer.parseInt(timeLimitField.getText());
-                    }
-                }
-            }
-        }
-    }
-
-    //TODO Create an option for cells to give back to the fuel amount after death
-    // "returning nutrients" like system 
-
-    //Function should only be applied after checkTime has been applied
-    private BufferedImage checkFuel(BufferedImage canvas) {
-        for (int x=0; x<canvas.getWidth(); x++) {
-            for (int y=0; y<canvas.getHeight(); y++) {
-                if (canvas.getRGB(x, y) == Color.WHITE.getRGB()) {
-                    fuel[y][x] += Integer.parseInt(fuelReplenishField.getText());
-                    if (fuel[y][x] > 100) {
-                        fuel[y][x] = 100;
-                    }
-                }
-                if (canvas.getRGB(x, y) == Color.BLACK.getRGB()) {
-                    if (timeLeft[y][x] == Integer.parseInt(timeLimitField.getText()) && fuel[y][x] < Integer.parseInt(fuelCostField.getText())) {
-                        canvas.setRGB(x, y, Color.WHITE.getRGB());
                         timeLeft[y][x] = 0;
                     }
-                    else if (timeLeft[y][x] == Integer.parseInt(timeLimitField.getText())) {
-                        fuel[y][x] -= Integer.parseInt(fuelCostField.getText());
-                    }
                 }
             }
         }
-        return canvas;
     }
 
-    //TODO adapt drawing tools to account for rules mid way through simulations
-    // NOTHING CURRENTLY BUT ISSUES COULD ARISE SO COMMENT IS LEFT FOR THE SAKE OF FUTURE DEBUGGING
+
+
+    //TODO drawing tools to account for multiple states
 
     public class DrawingPanel extends JPanel implements MouseMotionListener, MouseListener {
 

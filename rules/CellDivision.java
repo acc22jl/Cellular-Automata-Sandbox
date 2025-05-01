@@ -67,8 +67,11 @@ public class CellDivision extends Rule{
             }
             if (!(xcheck < 0 || xcheck >= canvas.getWidth() || ycheck < 0 || ycheck >= canvas.getHeight())) {
                 if (canvas.getRGB(xcheck, ycheck) != currentState.getColour().getRGB()) {
-                    result.setRGB(xcheck, ycheck, childState.getColour().getRGB());
-                    simulationContext.getTimeLeft()[ycheck][xcheck] = 0;
+                    if (simulationContext.getFuel()[y][x] >= childState.getFuelCost()) {
+                        result.setRGB(xcheck, ycheck, childState.getColour().getRGB());
+                        simulationContext.getTimeLeft()[ycheck][xcheck] = 0;
+                        simulationContext.getFuel()[y][x] -= childState.getFuelCost();
+                    }
                     break;
                 }
             }

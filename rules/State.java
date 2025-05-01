@@ -16,11 +16,12 @@ public class State {
 
     //TODO incorporate fuelCost
 
-    public State(String name, Color colour) {
+    public State(String name, Color colour, double fuelCost) {
         this.name = name;
         this.colour = colour;
         this.rules = new ArrayList<>();
         this.timeLimit = 0;
+        this.fuelCost = fuelCost;
     }
 
     public BufferedImage applyState(BufferedImage currentCanvas) {
@@ -62,9 +63,11 @@ public class State {
         this.colour = colour;
     }
 
-    public int getTimeLimit() { return timeLimit; }
+    public double getFuelCost() { return fuelCost; }
 
-    public void setTimeLimit(int timeLimit) { this.timeLimit = timeLimit; }
+    public void setFuelCost(double fuelCost) {
+        this.fuelCost = fuelCost;
+    }
 
     @Override
     public String toString() {

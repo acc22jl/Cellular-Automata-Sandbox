@@ -5,10 +5,18 @@ import java.awt.image.BufferedImage;
 public class SimulationContext {
     private BufferedImage canvas;
     private int[][] timeLeft;
+    private double[][] fuel;
 
     public SimulationContext(BufferedImage canvas, int width, int height) {
         this.canvas = canvas;
         timeLeft = new int[height][width];
+
+        fuel = new double[height][width];
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                fuel[i][j] = 100;
+            }
+        }
     }
 
     public BufferedImage getCanvas() {
@@ -23,5 +31,7 @@ public class SimulationContext {
         return timeLeft;
     }
 
-
+    public double[][] getFuel() {
+        return fuel;
+    }
 }
