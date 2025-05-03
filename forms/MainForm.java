@@ -78,6 +78,10 @@ public class MainForm extends JFrame {
     private JTextField ovalHeightTextField;
     private JButton drawingToolSubmitButton;
 
+    private JComboBox removeRuleStateComboBox;
+    private JComboBox ruleNumberComboBox;
+    private JButton removeRuleButton;
+
     private int[][] timeLeft;
     private ArrayList<State> states;
     private SimulationContext simulationContext;
@@ -121,6 +125,7 @@ public class MainForm extends JFrame {
             public void actionPerformed(ActionEvent e) {
                 addRule();
                 fillRulesListText();
+                populateRemoveRuleIndex();
             }
         });
 
@@ -333,11 +338,34 @@ public class MainForm extends JFrame {
                 ((DrawingPanel) drawingPanel).getCanvasGraphics().setColor(drawingState.getColour());
             }
         });
+
+        removeRuleStateComboBox.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                populateRemoveRuleIndex();
+            }
+        });
+
+        removeRuleButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                State state = (State) removeRuleStateComboBox.getSelectedItem();
+                int index = (int) ruleNumberComboBox.getSelectedItem();
+                state.removeRule(index-1);
+                fillRulesListText();
+                populateRemoveRuleIndex();
+            }
+        });
         populateStateComboBoxes();
         setupUI();
         pack();
     }
 
+    private void populateRemoveRuleIndex() {
+        ruleNumberComboBox.removeAllItems();
+        State state = (State) removeRuleStateComboBox.getSelectedItem();
+        for (int x = 0; x < Objects.requireNonNull(state).getRules().size(); x++) {
+            ruleNumberComboBox.addItem(x + 1);
+        }
+    }
     private void setupUI() {
             ignoreUnderpopulationCheckBox.setVisible(true);
             ignoreOverpopulationCheckBox.setVisible(true);
@@ -392,7 +420,7 @@ public class MainForm extends JFrame {
             rulesListTextArea.append(states.get(x).getName() + "\n");
             for (int y = 0; y < states.get(x).getRules().size(); y++ ) {
                 Rule rule = states.get(x).getRule(y);
-                rulesListTextArea.append(String.valueOf(rule) + "\n");
+                rulesListTextArea.append(y+1 + ". " + String.valueOf(rule) + "\n");
             }
             rulesListTextArea.append("\n");
         }
@@ -416,6 +444,7 @@ public class MainForm extends JFrame {
         timeLimitChildStateComboBox.removeAllItems();
         editStateComboBox.removeAllItems();
         drawingStateComboBox.removeAllItems();
+        removeRuleStateComboBox.removeAllItems();
         for (State state: states) {
             addRuleStateComboBox.addItem(state);
             randomiseSetupStates.addItem(state);
@@ -426,6 +455,7 @@ public class MainForm extends JFrame {
             timeLimitChildStateComboBox.addItem(state);
             editStateComboBox.addItem(state);
             drawingStateComboBox.addItem(state);
+            removeRuleStateComboBox.addItem(state);
         }
     }
 
@@ -512,7 +542,6 @@ public class MainForm extends JFrame {
     }
 
     //update timings array when drawing new cells with the mouse
-    //TODO adapt for new simContext
     private void drawTimings(BufferedImage canvas) {
         timeLeft = simulationContext.getTimeLeft();
         for (int x=0; x<canvas.getWidth(); x++) {
@@ -526,10 +555,6 @@ public class MainForm extends JFrame {
         }
         simulationContext.setCanvas(((DrawingPanel) drawingPanel).getCanvas());
     }
-
-
-
-    //TODO drawing tools to account for multiple states
 
     public class DrawingPanel extends JPanel implements MouseMotionListener, MouseListener {
 

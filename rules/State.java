@@ -37,8 +37,8 @@ public class State {
         rules.add(rule);
     }
 
-    public void removeRule(Rule rule) {
-        rules.remove(rule);
+    public void removeRule(int index) {
+        rules.remove(index);
     }
 
     public Rule getRule(int index) {
