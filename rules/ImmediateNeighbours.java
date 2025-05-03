@@ -83,7 +83,7 @@ public class ImmediateNeighbours extends Rule {
                             }
                             simulationContext.getFuel()[y][x] -= underpopulationState.getFuelCost();
                         }
-                    } else if (counter < minNeighbours && !ignoreOverpopulation) {
+                    } else if (counter > maxNeighbours && !ignoreOverpopulation) {
                         if (simulationContext.getFuel()[y][x] >= overpopulationState.getFuelCost()) {
                             result.setRGB(x, y, overpopulationState.getColour().getRGB());
                             if (simulationContext.getCanvas().getRGB(x, y) != overpopulationState.getColour().getRGB()) {
@@ -102,15 +102,6 @@ public class ImmediateNeighbours extends Rule {
             return canvas;
         }
     }
-
-    /*
-    @Override
-    public String toString() {
-        return("ImmediateNeighbours: min=" + minNeighbours + ", max=" + maxNeighbours + ", probability=" + probability +
-                ", low State=" + underpopulationState + ", inBound State=" + inBoundState + ", overpopulation State=" + overpopulationState +
-                ", ignoreLow=" + ignoreUnderpopulation + ", ignoreHigh=" + ignoreOverpopulation);
-    }
-    */
 
     @Override
     public String toString() {

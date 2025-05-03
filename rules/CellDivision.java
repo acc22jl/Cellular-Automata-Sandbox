@@ -13,12 +13,13 @@ public class CellDivision extends Rule{
     private SimulationContext simulationContext;
 
 
-    public CellDivision(BufferedImage canvas, double divisionProbability, double probability, State currentState, State childState) {
+    public CellDivision(BufferedImage canvas, double divisionProbability, double probability, State currentState, State childState, SimulationContext simulationContext) {
         this.canvas = canvas;
         this.divisionProbability = divisionProbability;
         this.probability = probability;
         this.currentState = currentState;
         this.childState = childState;
+        this.simulationContext = simulationContext;
         ruleType = "CellDivision";
     }
 
@@ -79,7 +80,6 @@ public class CellDivision extends Rule{
     }
 
     @Override public BufferedImage applyRule() {
-        Random rand = new Random();
         if (rand.nextDouble() < probability) {
             BufferedImage result = new BufferedImage(canvas.getWidth(), canvas.getHeight(), BufferedImage.TYPE_INT_RGB);
             for (int x = 0; x < canvas.getWidth(); x++) {

@@ -5,6 +5,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.Graphics;
 import java.awt.event.*;
+import java.awt.geom.AffineTransform;
+import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -82,6 +84,10 @@ public class MainForm extends JFrame {
     private JComboBox ruleNumberComboBox;
     private JButton removeRuleButton;
 
+    private JTextField simWidthTextField;
+    private JTextField simHeightTextField;
+    private JButton submitSimSizeButton;
+
     private int[][] timeLeft;
     private ArrayList<State> states;
     private SimulationContext simulationContext;
@@ -90,14 +96,17 @@ public class MainForm extends JFrame {
     private int drawingHeight;
     private State drawingState;
 
+    private int scaleHeight;
+    private int scaleWidth;
+    private AffineTransform scaleDownTransform;
+    private AffineTransform scaleUpTransform;
+
     public MainForm() {
         setTitle("Main Form");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setContentPane(contentPane);
         setLocationRelativeTo(null);
         setBounds(0, 0, 200, 200);
-
-        createTimesArray();
 
         states = new ArrayList<>();
 
@@ -354,6 +363,33 @@ public class MainForm extends JFrame {
                 populateRemoveRuleIndex();
             }
         });
+
+        submitSimSizeButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                scaleWidth = Integer.parseInt(simWidthTextField.getText());
+                scaleHeight = Integer.parseInt(simHeightTextField.getText());
+
+                if (scaleWidth > 800) {
+                    scaleWidth = 800;
+                }
+                if (scaleHeight > 600) {
+                    scaleHeight = 600;
+                }
+
+                double scaleX = (double) scaleWidth / 800;
+                double scaleY = (double) scaleHeight / 600;
+
+                scaleDownTransform = new AffineTransform();
+                scaleDownTransform.scale(scaleX, scaleY);
+
+                scaleUpTransform = new AffineTransform();
+                scaleUpTransform.scale(1/scaleX, 1/scaleY);
+
+                BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
+                simulationContext = new SimulationContext(canvas, canvas.getWidth(), canvas.getHeight());
+            }
+        });
+
         populateStateComboBoxes();
         setupUI();
         pack();
@@ -362,8 +398,10 @@ public class MainForm extends JFrame {
     private void populateRemoveRuleIndex() {
         ruleNumberComboBox.removeAllItems();
         State state = (State) removeRuleStateComboBox.getSelectedItem();
-        for (int x = 0; x < Objects.requireNonNull(state).getRules().size(); x++) {
-            ruleNumberComboBox.addItem(x + 1);
+        if (state != null) {
+            for (int x = 0; x < state.getRules().size(); x++) {
+                ruleNumberComboBox.addItem(x + 1);
+            }
         }
     }
     private void setupUI() {
@@ -482,14 +520,13 @@ public class MainForm extends JFrame {
             State currentState = (State) addRuleStateComboBox.getSelectedItem();
             State childState = (State) childStateComboBox.getSelectedItem();
             assert state != null;
-            state.addRule(new CellDivision(canvas, cellDivProbability, probability, currentState, childState));
+            state.addRule(new CellDivision(canvas, cellDivProbability, probability, currentState, childState, simulationContext));
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Time Limit")) {
             int cellLifeSpan = Integer.parseInt(cellLifeSpanField1.getText());
             BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             State currentState = (State) addRuleStateComboBox.getSelectedItem();
             State childState = (State) timeLimitChildStateComboBox.getSelectedItem();
-            createTimesArray();
             assert state != null;
             state.addRule(new CellTimeLimit(canvas, cellLifeSpan, currentState, childState, simulationContext));
             state.getRule(state.rules.size()-1).applyRule();
@@ -502,13 +539,16 @@ public class MainForm extends JFrame {
         }
     }
 
-    private void createTimesArray() {
-        int height = ((DrawingPanel) drawingPanel).getCanvas().getHeight();
-        int width = ((DrawingPanel) drawingPanel).getCanvas().getWidth();
-        timeLeft = new int[height][width];
-    }
-
     private void createUIComponents() {
+        scaleWidth = 800;
+        scaleHeight = 600;
+
+        scaleDownTransform = new AffineTransform();
+        scaleDownTransform.scale(1, 1);
+
+        scaleUpTransform = new AffineTransform();
+        scaleUpTransform.scale(1, 1);
+
         drawingPanel = new DrawingPanel();
     }
 
@@ -560,6 +600,8 @@ public class MainForm extends JFrame {
 
         private BufferedImage canvas;
         private Graphics2D canvasGraphics;
+        private AffineTransformOp scaleUpOp;
+        private AffineTransformOp scaleDownOp;
 
         DrawingPanel() {
             addMouseMotionListener(this);
@@ -580,24 +622,54 @@ public class MainForm extends JFrame {
 
         public void mouseDragged(MouseEvent e) {
             canvasGraphics.fillOval(e.getX(), e.getY(), drawingWidth, drawingHeight);
-            drawTimings(canvas);
+            drawTimings(getCanvas());
             repaint();
         }
 
         public void mouseClicked(MouseEvent e) {
+            System.out.println(canvas.getWidth());
             canvasGraphics.fillOval(e.getX(), e.getY(), drawingWidth, drawingHeight);
-            drawTimings(canvas);
+            drawTimings(getCanvas());
             repaint();
         }
 
+        private void applyMouseAction(MouseEvent e) {
+            double scaleFactorX = 800 / scaleWidth;
+            double scaleFactorY = 600 / scaleHeight;
+
+            int mouseX = e.getX();
+            int mouseY = e.getY();
+
+            int gridX = (int) (mouseX / scaleFactorX);
+            int gridY = (int) (mouseY / scaleFactorY);
+
+            if (gridX >= 0 && gridX < canvas.getWidth() && gridY >= 0 && gridY < canvas.getHeight()) {
+                // Update canvas pixel color
+                canvas.setRGB(gridX, gridY, drawingState.getColour().getRGB());
+
+                // Optionally reset fuel/time for that pixel in simulation context
+                simulationContext.getFuel()[gridY][gridX] = 100;
+                simulationContext.getTimeLeft()[gridY][gridX] = 0;
+
+                repaint(); // Trigger re-rendering
+            }
+        }
+
         public BufferedImage getCanvas() {
-            return canvas;
+            BufferedImage result = new BufferedImage(scaleWidth, scaleHeight, BufferedImage.TYPE_INT_RGB);
+            scaleDownOp = new AffineTransformOp(scaleDownTransform, AffineTransformOp.TYPE_NEAREST_NEIGHBOR);
+            result = scaleDownOp.filter(canvas, result);
+            return result;
         }
 
         public void setCanvas(BufferedImage canvas) {
-            this.canvas = canvas;
-            canvasGraphics = canvas.createGraphics();
-            canvasGraphics.setColor(Color.BLACK);
+            BufferedImage result = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
+            scaleUpOp = new AffineTransformOp(scaleUpTransform, AffineTransformOp.TYPE_NEAREST_NEIGHBOR);
+            result = scaleUpOp.filter(canvas, result);
+
+            this.canvas = result;
+            canvasGraphics = result.createGraphics();
+            canvasGraphics.setColor(drawingState.getColour());
             repaint();
         }
 
