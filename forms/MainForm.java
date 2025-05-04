@@ -387,6 +387,11 @@ public class MainForm extends JFrame {
 
                 BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
                 simulationContext = new SimulationContext(canvas, canvas.getWidth(), canvas.getHeight());
+                for (State state : states) {
+                    for (Rule rule : state.getRules()) {
+                        rule.setSimulationContext(simulationContext);
+                    }
+                }
             }
         });
 
@@ -559,22 +564,23 @@ public class MainForm extends JFrame {
         BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         State state = (State) randomiseSetupStates.getSelectedItem();
         int color = state.getColour().getRGB();
+        boolean keepCells = keepExistingCellsCheckBox.isSelected();
+        if (keepCells) {
+            BufferedImage oldCanvas = ((DrawingPanel) drawingPanel).getCanvas();
+            result = oldCanvas;
+        }
+        else {
+            for (int x = 0; x < width; x++) {
+                for (int y = 0; y < height; y++) {
+                    result.setRGB(x, y, Color.white.getRGB());
+                }
+            }
+        }
         for (int x = 0; x < result.getWidth(); x++) {
             for (int y = 0; y < result.getHeight(); y++) {
                 if (rand.nextDouble() < probability) {
                     result.setRGB(x, y, color);
                     simulationContext.getTimeLeft()[y][x] = 0;
-                }
-                else {
-                    if (keepExistingCellsCheckBox.isSelected()) {
-                        result.setRGB(x, y, ((DrawingPanel) drawingPanel).getCanvas().getRGB(x,y));
-                        simulationContext.getTimeLeft()[y][x] = 0;
-                    }
-                    else {
-                        result.setRGB(x, y, Color.WHITE.getRGB());
-                        simulationContext.getTimeLeft()[y][x] = 0;
-                    }
-
                 }
             }
         }
@@ -627,7 +633,6 @@ public class MainForm extends JFrame {
         }
 
         public void mouseClicked(MouseEvent e) {
-            System.out.println(canvas.getWidth());
             canvasGraphics.fillOval(e.getX(), e.getY(), drawingWidth, drawingHeight);
             drawTimings(getCanvas());
             repaint();

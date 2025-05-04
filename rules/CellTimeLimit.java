@@ -1,6 +1,5 @@
 package rules;
 
-import java.awt.*;
 import java.awt.image.BufferedImage;
 
 //TODO potentially extremely simplify this class to basically only set the time limit
@@ -10,14 +9,13 @@ public class CellTimeLimit extends Rule {
     private int timeLimit;
     private State currentState;
     private State nextState;
-    private SimulationContext context;
 
-    public CellTimeLimit(BufferedImage canvas, int timeLimit, State currentState, State nextState, SimulationContext context) {
+    public CellTimeLimit(BufferedImage canvas, int timeLimit, State currentState, State nextState, SimulationContext simulationContext) {
         this.canvas = canvas;
         this.timeLimit = timeLimit;
         this.currentState = currentState;
         this.nextState = nextState;
-        this.context = context;
+        this.simulationContext = simulationContext;
         ruleType = "CellTimeLimit";
     }
 
@@ -30,7 +28,7 @@ public class CellTimeLimit extends Rule {
     }
 
     public BufferedImage applyRule() {
-        int[][] timeLeft = context.getTimeLeft();
+        int[][] timeLeft = simulationContext.getTimeLeft();
         for (int x=0; x<canvas.getWidth(); x++) {
             for (int y=0; y<canvas.getHeight(); y++) {
                 if (canvas.getRGB(x, y) == currentState.getColour().getRGB()) {

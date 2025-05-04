@@ -12,7 +12,6 @@ public class ImmediateNeighbours extends Rule {
     State underpopulationState;
     State inBoundState;
     State overpopulationState;
-    SimulationContext simulationContext;
     boolean ignoreUnderpopulation;
     boolean ignoreOverpopulation;
 

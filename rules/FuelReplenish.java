@@ -6,7 +6,6 @@ import java.awt.image.BufferedImage;
 public class FuelReplenish extends Rule {
 
     private double replenishRate;
-    private SimulationContext simulationContext;
 
     public FuelReplenish(BufferedImage canvas, double replenishRate, SimulationContext simulationContext) {
         this.canvas = canvas;

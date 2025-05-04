@@ -10,7 +10,6 @@ public class CellDivision extends Rule{
     private State currentState;
     private State childState;
     private final Random rand = new Random();
-    private SimulationContext simulationContext;
 
 
     public CellDivision(BufferedImage canvas, double divisionProbability, double probability, State currentState, State childState, SimulationContext simulationContext) {

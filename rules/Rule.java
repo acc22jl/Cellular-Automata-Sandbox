@@ -7,6 +7,7 @@ public class Rule {
     protected String ruleType;
     protected double probability;
     protected BufferedImage canvas;
+    protected SimulationContext simulationContext;
 
     public BufferedImage getCanvas() {
         return canvas;
@@ -26,6 +27,14 @@ public class Rule {
 
     public void setProbability(double probability) {
         this.probability = probability;
+    }
+
+    public SimulationContext getSimulationContext() {
+        return simulationContext;
+    }
+
+    public void setSimulationContext(SimulationContext simulationContext) {
+        this.simulationContext = simulationContext;
     }
 
     public BufferedImage applyRule() {
