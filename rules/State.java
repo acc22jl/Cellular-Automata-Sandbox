@@ -13,7 +13,6 @@ public class State {
     private Color colour;
     private double fuelCost;
 
-    //TODO incorporate fuelCost
 
     public State(String name, Color colour, double fuelCost) {
         this.name = name;

@@ -1,6 +1,5 @@
 package rules;
 
-import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
@@ -12,7 +11,8 @@ public class CellDivision extends Rule{
     private final Random rand = new Random();
 
 
-    public CellDivision(BufferedImage canvas, double divisionProbability, double probability, State currentState, State childState, SimulationContext simulationContext) {
+    public CellDivision(BufferedImage canvas, double divisionProbability, double probability, State currentState,
+                            State childState, SimulationContext simulationContext) {
         this.canvas = canvas;
         this.divisionProbability = divisionProbability;
         this.probability = probability;
@@ -23,21 +23,21 @@ public class CellDivision extends Rule{
     }
 
     private boolean hasEmptySpace(int x, int y) {
-        for (int xoffset = -1; xoffset <= 1; xoffset+=2) {
-            int xcheck = x + xoffset;
-            if (xcheck < 0 || xcheck >= canvas.getWidth()) {
+        for (int xOffset = -1; xOffset <= 1; xOffset +=2) {
+            int xCheck = x + xOffset;
+            if (xCheck < 0 || xCheck >= canvas.getWidth()) {
                 continue;
             }
-            if (canvas.getRGB(xcheck, y) != currentState.getColour().getRGB()) {
+            if (canvas.getRGB(xCheck, y) != currentState.getColour().getRGB()) {
                 return true;
             }
         }
-        for (int yoffset = -1; yoffset <= 1; yoffset+=2) {
-            int ycheck = y + yoffset;
-            if (ycheck < 0 || ycheck >= canvas.getHeight()) {
+        for (int yOffset = -1; yOffset <= 1; yOffset+=2) {
+            int yCheck = y + yOffset;
+            if (yCheck < 0 || yCheck >= canvas.getHeight()) {
                 continue;
             }
-            if (canvas.getRGB(x, ycheck) != currentState.getColour().getRGB()) {
+            if (canvas.getRGB(x, yCheck) != currentState.getColour().getRGB()) {
                 return true;
             }
         }

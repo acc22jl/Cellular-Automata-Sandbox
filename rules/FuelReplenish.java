@@ -2,7 +2,6 @@ package rules;
 
 import java.awt.image.BufferedImage;
 
-//TODO potentially add a checkbox to change if fuel is too low
 public class FuelReplenish extends Rule {
 
     private double replenishRate;
