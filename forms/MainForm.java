@@ -627,13 +627,13 @@ public class MainForm extends JFrame {
         }
 
         public void mouseDragged(MouseEvent e) {
-            canvasGraphics.fillOval(e.getX(), e.getY(), drawingWidth, drawingHeight);
+            canvasGraphics.fillOval(e.getX() - drawingWidth/2, e.getY() - drawingHeight/2, drawingWidth, drawingHeight);
             drawTimings(getCanvas());
             repaint();
         }
 
         public void mouseClicked(MouseEvent e) {
-            canvasGraphics.fillOval(e.getX(), e.getY(), drawingWidth, drawingHeight);
+            canvasGraphics.fillOval(e.getX() - drawingWidth/2, e.getY() - drawingHeight/2, drawingWidth, drawingHeight);
             drawTimings(getCanvas());
             repaint();
         }
