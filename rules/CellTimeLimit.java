@@ -9,7 +9,12 @@ public class CellTimeLimit extends Rule {
 
     public CellTimeLimit(BufferedImage canvas, int timeLimit, State currentState, State nextState, SimulationContext simulationContext) {
         this.canvas = canvas;
-        this.timeLimit = timeLimit;
+        if (timeLimit < 0) {
+            this.timeLimit = 0;
+        }
+        else {
+            this.timeLimit = timeLimit;
+        }
         this.currentState = currentState;
         this.nextState = nextState;
         this.simulationContext = simulationContext;

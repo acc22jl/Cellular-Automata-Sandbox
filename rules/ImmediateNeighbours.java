@@ -19,8 +19,30 @@ public class ImmediateNeighbours extends Rule {
                                 State underpopulationState, State inBoundState, State overpopulationState, SimulationContext simulationContext,
                                     boolean ignoreUnderpopulation, boolean ignoreOverpopulation) {
         this.canvas = canvas;
-        this.minNeighbours = minNeighbours;
-        this.maxNeighbours = maxNeighbours;
+
+        if (minNeighbours < 0) {
+            this.minNeighbours = 0;
+        }
+        else if (minNeighbours > 8) {
+            this.minNeighbours = 8;
+        }
+        else {
+            this.minNeighbours = minNeighbours;
+        }
+
+        if (maxNeighbours < 0) {
+            this.maxNeighbours = 0;
+        }
+        else if (maxNeighbours > 8) {
+            this.maxNeighbours = 8;
+        }
+        else if (minNeighbours > maxNeighbours) {
+            this.maxNeighbours = minNeighbours;
+        }
+        else {
+            this.maxNeighbours = maxNeighbours;
+        }
+
         this.probability = probability;
         this.currentState = currentState;
         this.underpopulationState = underpopulationState;
