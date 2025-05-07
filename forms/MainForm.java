@@ -539,8 +539,9 @@ public class MainForm extends JFrame {
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Fuel Replenish")) {
             double replenishRate = Double.parseDouble(fuelReplenishRateTextField.getText());
             BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
+            State currentState = (State) addRuleStateComboBox.getSelectedItem();
             assert state != null;
-            state.addRule(new FuelReplenish(canvas, replenishRate, simulationContext));
+            state.addRule(new FuelReplenish(canvas, replenishRate, simulationContext, currentState));
         }
     }
 
