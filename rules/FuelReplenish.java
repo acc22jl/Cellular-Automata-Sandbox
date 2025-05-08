@@ -7,8 +7,8 @@ public class FuelReplenish extends Rule {
     private double replenishRate;
     private State currentState;
 
-    public FuelReplenish(BufferedImage canvas, double replenishRate, SimulationContext simulationContext, State currentState) {
-        this.canvas = canvas;
+    public FuelReplenish(double replenishRate, SimulationContext simulationContext, State currentState) {
+        this.canvas = simulationContext.getCanvas();
         this.replenishRate = replenishRate;
         this.simulationContext = simulationContext;
         this.currentState = currentState;

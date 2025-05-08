@@ -11,9 +11,9 @@ public class CellDivision extends Rule{
     private final Random rand = new Random();
 
 
-    public CellDivision(BufferedImage canvas, double divisionProbability, double probability, State currentState,
+    public CellDivision(double divisionProbability, double probability, State currentState,
                             State childState, SimulationContext simulationContext) {
-        this.canvas = canvas;
+        this.canvas = simulationContext.getCanvas();
         this.divisionProbability = divisionProbability;
         this.probability = probability;
         this.currentState = currentState;

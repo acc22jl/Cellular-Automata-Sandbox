@@ -507,7 +507,6 @@ public class MainForm extends JFrame {
         if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Immediate Neighbours")) {
             int minNeighbours = Integer.parseInt(minNeighbourField1.getText());
             int maxNeighbours = Integer.parseInt(maxNeighbourField1.getText());
-            BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             double probability = Double.parseDouble(probabilityField1.getText());
             State underpopulation = (State) underpopulationStateComboBox.getSelectedItem();
             State inbound = (State) inBoundsStateComboBox.getSelectedItem();
@@ -515,33 +514,30 @@ public class MainForm extends JFrame {
             boolean ignoreUnderpopulation = ignoreUnderpopulationCheckBox.isSelected();
             boolean ignoreOverpopulation = ignoreOverpopulationCheckBox.isSelected();
             assert state != null;
-            state.addRule(new ImmediateNeighbours(canvas, minNeighbours, maxNeighbours, probability,
+            state.addRule(new ImmediateNeighbours(minNeighbours, maxNeighbours, probability,
                     state, underpopulation, inbound, overpopulation, simulationContext, ignoreUnderpopulation, ignoreOverpopulation));
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Division")) {
             double cellDivProbability = Double.parseDouble(cellToDivProbabilityField1.getText());
             double probability = Double.parseDouble(cellDivProbabilityField1.getText());
-            BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             State currentState = (State) addRuleStateComboBox.getSelectedItem();
             State childState = (State) childStateComboBox.getSelectedItem();
             assert state != null;
-            state.addRule(new CellDivision(canvas, cellDivProbability, probability, currentState, childState, simulationContext));
+            state.addRule(new CellDivision(cellDivProbability, probability, currentState, childState, simulationContext));
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Cell Time Limit")) {
             int cellLifeSpan = Integer.parseInt(cellLifeSpanField1.getText());
-            BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             State currentState = (State) addRuleStateComboBox.getSelectedItem();
             State childState = (State) timeLimitChildStateComboBox.getSelectedItem();
             assert state != null;
-            state.addRule(new CellTimeLimit(canvas, cellLifeSpan, currentState, childState, simulationContext));
+            state.addRule(new CellTimeLimit(cellLifeSpan, currentState, childState, simulationContext));
             state.getRule(state.rules.size()-1).applyRule();
         }
         else if (Objects.equals(ruleTypeComboBox.getSelectedItem(), "Fuel Replenish")) {
             double replenishRate = Double.parseDouble(fuelReplenishRateTextField.getText());
-            BufferedImage canvas = ((DrawingPanel) drawingPanel).getCanvas();
             State currentState = (State) addRuleStateComboBox.getSelectedItem();
             assert state != null;
-            state.addRule(new FuelReplenish(canvas, replenishRate, simulationContext, currentState));
+            state.addRule(new FuelReplenish(replenishRate, simulationContext, currentState));
         }
     }
 
