@@ -803,7 +803,9 @@
         <children>
           <component id="8324b" class="javax.swing.JTextArea" binding="rulesListTextArea">
             <constraints/>
-            <properties/>
+            <properties>
+              <editable value="false"/>
+            </properties>
           </component>
         </children>
       </scrollpane>
