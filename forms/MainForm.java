@@ -560,11 +560,11 @@ public class MainForm extends JFrame {
         int height = ((DrawingPanel) drawingPanel).getCanvas().getHeight();
         BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         State state = (State) randomiseSetupStates.getSelectedItem();
+        assert state != null;
         int color = state.getColour().getRGB();
         boolean keepCells = keepExistingCellsCheckBox.isSelected();
         if (keepCells) {
-            BufferedImage oldCanvas = ((DrawingPanel) drawingPanel).getCanvas();
-            result = oldCanvas;
+            result = ((DrawingPanel) drawingPanel).getCanvas();
         }
         else {
             for (int x = 0; x < width; x++) {
