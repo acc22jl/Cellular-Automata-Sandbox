@@ -9,6 +9,10 @@ public class Rule {
     protected BufferedImage canvas;
     protected SimulationContext simulationContext;
 
+    public BufferedImage applyRule() {
+        return canvas;
+    }
+
     public BufferedImage getCanvas() {
         return canvas;
     }
@@ -35,9 +39,5 @@ public class Rule {
 
     public void setSimulationContext(SimulationContext simulationContext) {
         this.simulationContext = simulationContext;
-    }
-
-    public BufferedImage applyRule() {
-        return canvas;
     }
 }
